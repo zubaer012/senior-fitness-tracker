@@ -10,6 +10,7 @@ import {
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import type {RootStackParamList} from '../types';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 type NavProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -110,7 +111,7 @@ export default function ExerciseLibraryScreen() {
       <View style={styles.header}>
         <Text style={styles.subtitle}>Browse all available exercises</Text>
         <View style={styles.searchContainer}>
-          <Text style={styles.searchIcon}>🔍</Text>
+          <Ionicons name="search" size={22} color="#9CA3AF" />
           <TextInput
             style={styles.searchInput}
             placeholder="Search exercises..."
@@ -198,9 +199,6 @@ const styles = StyleSheet.create({
     borderColor: '#D1D5DB',
     paddingHorizontal: 16,
     gap: 12,
-  },
-  searchIcon: {
-    fontSize: 22,
   },
   searchInput: {
     flex: 1,
