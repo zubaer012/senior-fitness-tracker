@@ -2,7 +2,7 @@ import React from 'react';
 import {NavigationContainer} from '@react-navigation/native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+import {Home, Play, BookOpen, User} from 'lucide-react-native';
 
 import HomeScreen from '../screens/HomeScreen';
 import MyProgramScreen from '../screens/MyProgramScreen';
@@ -15,29 +15,21 @@ import type {RootStackParamList, TabParamList} from '../types';
 const Tab = createBottomTabNavigator<TabParamList>();
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-function TabIcon({label, focused}: {label: string; focused: boolean}) {
-  const icons: Record<string, string> = {
-    Home: 'home',
-    MyProgram: 'play',
-    ExerciseLibrary: 'library',
-    Profile: 'person',
-  };
-  return (
-    <Ionicons
-      name={icons[label]}
-      size={focused ? 28 : 24}
-      color={focused ? '#2563EB' : '#9CA3AF'}
-    />
-  );
-}
+const TAB_ICONS: Record<string, React.ElementType> = {
+  Home: Home,
+  MyProgram: Play,
+  ExerciseLibrary: BookOpen,
+  Profile: User,
+};
 
 function MainTabs() {
   return (
     <Tab.Navigator
       screenOptions={({route}) => ({
-        tabBarIcon: ({focused}) => (
-          <TabIcon label={route.name} focused={focused} />
-        ),
+        tabBarIcon: ({focused, color, size}) => {
+          const Icon = TAB_ICONS[route.name];
+          return <Icon size={size} color={color} strokeWidth={focused ? 2.5 : 2} />;
+        },
         tabBarActiveTintColor: '#2563EB',
         tabBarInactiveTintColor: '#9CA3AF',
         tabBarStyle: {

@@ -9,7 +9,7 @@ import {
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import type {RootStackParamList, Exercise} from '../types';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+import {Timer, CheckCircle2, Square, Dumbbell} from 'lucide-react-native';
 
 type NavProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -75,14 +75,14 @@ export default function MyProgramScreen() {
         </Text>
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
-            <Ionicons name="timer-outline" size={28} color="#BFDBFE" />
+            <Timer size={28} color="#BFDBFE" />
             <View>
               <Text style={styles.statLabel}>Total Time</Text>
               <Text style={styles.statValue}>{totalMinutes} minutes</Text>
             </View>
           </View>
           <View style={styles.statItem}>
-            <Ionicons name="checkmark-circle" size={28} color="#BFDBFE" />
+            <CheckCircle2 size={28} color="#BFDBFE" />
             <View>
               <Text style={styles.statLabel}>Completed</Text>
               <Text style={styles.statValue}>
@@ -109,11 +109,11 @@ export default function MyProgramScreen() {
           }
           activeOpacity={0.8}>
           <View style={styles.exerciseRow}>
-            <Ionicons
-              name={exercise.completed ? 'checkmark-circle' : 'square-outline'}
-              size={28}
-              color={exercise.completed ? '#22C55E' : '#D1D5DB'}
-            />
+            {exercise.completed ? (
+              <CheckCircle2 size={28} color="#22C55E" />
+            ) : (
+              <Square size={28} color="#D1D5DB" />
+            )}
             <View style={styles.exerciseInfo}>
               <Text style={styles.exerciseName}>{exercise.name}</Text>
               <View style={styles.badgeRow}>
@@ -142,7 +142,7 @@ export default function MyProgramScreen() {
       {/* Encouragement */}
       <View style={styles.encourageBox}>
         <View style={styles.encourageRow}>
-          <Ionicons name="barbell" size={24} color="#92400E" />
+          <Dumbbell size={24} color="#92400E" />
           <Text style={styles.encourageText}>
             Great progress! Keep up the excellent work!
           </Text>
