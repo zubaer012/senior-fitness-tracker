@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import type {RootStackParamList} from '../types';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ExerciseDetail'>;
 
@@ -50,9 +51,10 @@ export default function ExerciseDetailScreen({route}: Props) {
       <View style={styles.headerCard}>
         <Text style={styles.exerciseTitle}>{exercise.name}</Text>
         <View style={styles.badgeRow}>
-          <View style={[styles.badge, styles.blueBadge]}>
+          <View style={[styles.badge, styles.blueBadge, {flexDirection: 'row', alignItems: 'center', gap: 4}]}>
+            <Ionicons name="timer-outline" size={16} color="#1D4ED8" />
             <Text style={[styles.badgeText, {color: '#1D4ED8'}]}>
-              ⏱️ {exercise.duration}
+              {exercise.duration}
             </Text>
           </View>
           <View style={[styles.badge, styles.purpleBadge]}>
@@ -74,26 +76,35 @@ export default function ExerciseDetailScreen({route}: Props) {
         <Text style={styles.sectionTitle}>Video Guide</Text>
         <View style={styles.videoPlaceholder}>
           <TouchableOpacity style={styles.playButton} activeOpacity={0.8}>
-            <Text style={styles.playIcon}>▶</Text>
+            <Ionicons name="play" size={32} color="#FFFFFF" style={{marginLeft: 4}} />
           </TouchableOpacity>
         </View>
         <View style={styles.videoControls}>
           <TouchableOpacity
             style={[styles.controlButton, styles.playControlBtn]}
             activeOpacity={0.8}>
-            <Text style={styles.controlButtonText}>▶️ Play Video</Text>
+            <View style={styles.controlButtonInner}>
+              <Ionicons name="play" size={18} color="#FFFFFF" />
+              <Text style={styles.controlButtonText}>Play Video</Text>
+            </View>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.controlButton, styles.pauseControlBtn]}
             activeOpacity={0.8}>
-            <Text style={styles.pauseButtonText}>⏸️ Pause</Text>
+            <View style={styles.controlButtonInner}>
+              <Ionicons name="pause" size={18} color="#374151" />
+              <Text style={styles.pauseButtonText}>Pause</Text>
+            </View>
           </TouchableOpacity>
         </View>
       </View>
 
       {/* Step-by-Step */}
       <View style={[styles.sectionCard, styles.greenBorder]}>
-        <Text style={styles.sectionTitle}>⏱️ Step-by-Step Instructions</Text>
+        <View style={styles.sectionTitleRow}>
+          <Ionicons name="list-outline" size={22} color="#111827" />
+          <Text style={styles.sectionTitleText}>Step-by-Step Instructions</Text>
+        </View>
         {exercise.steps.map((step, index) => (
           <View key={index} style={styles.stepRow}>
             <View style={styles.stepNumber}>
@@ -109,7 +120,7 @@ export default function ExerciseDetailScreen({route}: Props) {
         <Text style={styles.sectionTitle}>Benefits</Text>
         {exercise.benefits.map((benefit, index) => (
           <View key={index} style={styles.benefitRow}>
-            <Text style={styles.benefitIcon}>✅</Text>
+            <Ionicons name="checkmark-circle" size={24} color="#16A34A" />
             <Text style={styles.benefitText}>{benefit}</Text>
           </View>
         ))}
@@ -117,10 +128,13 @@ export default function ExerciseDetailScreen({route}: Props) {
 
       {/* Safety Tips */}
       <View style={styles.safetyCard}>
-        <Text style={styles.sectionTitle}>⚠️ Safety Tips</Text>
+        <View style={styles.sectionTitleRow}>
+          <Ionicons name="warning" size={22} color="#D97706" />
+          <Text style={styles.sectionTitleText}>Safety Tips</Text>
+        </View>
         {exercise.tips.map((tip, index) => (
           <View key={index} style={styles.tipRow}>
-            <Text style={styles.tipIcon}>⚠️</Text>
+            <Ionicons name="warning" size={20} color="#D97706" />
             <Text style={styles.tipText}>{tip}</Text>
           </View>
         ))}
@@ -131,13 +145,18 @@ export default function ExerciseDetailScreen({route}: Props) {
         style={[styles.completeButton, isCompleted && styles.completedButton]}
         onPress={() => setIsCompleted(!isCompleted)}
         activeOpacity={0.8}>
-        <Text
-          style={[
-            styles.completeButtonText,
-            isCompleted && styles.completedButtonText,
-          ]}>
-          {isCompleted ? '✅ Completed! Great Job! ✓' : 'Mark as Complete'}
-        </Text>
+        <View style={styles.completeButtonInner}>
+          {isCompleted && (
+            <Ionicons name="checkmark-circle" size={20} color="#FFFFFF" />
+          )}
+          <Text
+            style={[
+              styles.completeButtonText,
+              isCompleted && styles.completedButtonText,
+            ]}>
+            {isCompleted ? 'Completed! Great Job!' : 'Mark as Complete'}
+          </Text>
+        </View>
       </TouchableOpacity>
     </ScrollView>
   );
@@ -176,6 +195,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
     marginBottom: 16,
+    alignItems: 'center',
   },
   badge: {
     paddingHorizontal: 14,
@@ -213,6 +233,17 @@ const styles = StyleSheet.create({
     color: '#111827',
     marginBottom: 16,
   },
+  sectionTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 16,
+  },
+  sectionTitleText: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#111827',
+  },
   videoPlaceholder: {
     backgroundColor: '#111827',
     borderRadius: 16,
@@ -229,11 +260,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  playIcon: {
-    fontSize: 32,
-    color: '#FFFFFF',
-    marginLeft: 4,
-  },
   videoControls: {
     flexDirection: 'row',
     gap: 12,
@@ -243,6 +269,11 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     borderRadius: 16,
     alignItems: 'center',
+  },
+  controlButtonInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   playControlBtn: {
     backgroundColor: '#3B82F6',
@@ -311,9 +342,6 @@ const styles = StyleSheet.create({
     gap: 14,
     marginBottom: 12,
   },
-  benefitIcon: {
-    fontSize: 24,
-  },
   benefitText: {
     fontSize: 18,
     color: '#1F2937',
@@ -338,9 +366,6 @@ const styles = StyleSheet.create({
     gap: 14,
     marginBottom: 12,
   },
-  tipIcon: {
-    fontSize: 20,
-  },
   tipText: {
     fontSize: 18,
     color: '#1F2937',
@@ -363,6 +388,11 @@ const styles = StyleSheet.create({
   completedButton: {
     backgroundColor: '#22C55E',
     borderColor: '#16A34A',
+  },
+  completeButtonInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   completeButtonText: {
     fontSize: 20,

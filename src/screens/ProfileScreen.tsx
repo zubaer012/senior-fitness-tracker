@@ -1,5 +1,6 @@
 import React from 'react';
 import {ScrollView, View, Text, TouchableOpacity, StyleSheet} from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 const programDetails = [
   {label: 'Prescribed by:', value: 'Dr. Sarah Smith'},
@@ -9,10 +10,10 @@ const programDetails = [
 ];
 
 const goals = [
-  '✓ Improve balance and prevent falls',
-  '✓ Increase leg and arm strength',
-  '✓ Maintain flexibility and mobility',
-  '✓ Build confidence in daily activities',
+  'Improve balance and prevent falls',
+  'Increase leg and arm strength',
+  'Maintain flexibility and mobility',
+  'Build confidence in daily activities',
 ];
 
 const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
@@ -24,7 +25,7 @@ export default function ProfileScreen() {
       {/* Profile Header */}
       <View style={styles.profileHeader}>
         <View style={styles.avatarContainer}>
-          <Text style={styles.avatarIcon}>👤</Text>
+          <Ionicons name="person" size={40} color="#2563EB" />
         </View>
         <View>
           <Text style={styles.profileName}>Margaret Johnson</Text>
@@ -35,7 +36,7 @@ export default function ProfileScreen() {
       {/* Program Details */}
       <View style={[styles.card, styles.grayBorder]}>
         <View style={styles.cardHeader}>
-          <Text style={styles.cardHeaderIcon}>🎯</Text>
+          <Ionicons name="flag" size={28} color="#374151" />
           <Text style={styles.cardTitle}>Your Program Details</Text>
         </View>
         {programDetails.map((item, index) => (
@@ -49,12 +50,15 @@ export default function ProfileScreen() {
       {/* Goals */}
       <View style={[styles.card, styles.greenBorder]}>
         <View style={styles.cardHeader}>
-          <Text style={styles.cardHeaderIcon}>🏅</Text>
+          <Ionicons name="trophy" size={28} color="#16A34A" />
           <Text style={styles.cardTitle}>Your Goals</Text>
         </View>
         {goals.map((goal, index) => (
           <View key={index} style={styles.goalItem}>
-            <Text style={styles.goalText}>{goal}</Text>
+            <View style={styles.goalRow}>
+              <Ionicons name="checkmark-circle" size={20} color="#16A34A" />
+              <Text style={styles.goalText}>{goal}</Text>
+            </View>
           </View>
         ))}
       </View>
@@ -62,7 +66,7 @@ export default function ProfileScreen() {
       {/* Schedule */}
       <View style={[styles.card, styles.purpleBorder]}>
         <View style={styles.cardHeader}>
-          <Text style={styles.cardHeaderIcon}>📅</Text>
+          <Ionicons name="calendar" size={28} color="#7C3AED" />
           <Text style={styles.cardTitle}>Weekly Schedule</Text>
         </View>
         {weekdays.map(day => (
@@ -84,7 +88,7 @@ export default function ProfileScreen() {
       {/* Settings */}
       <TouchableOpacity style={styles.settingsButton} activeOpacity={0.8}>
         <View style={styles.settingsLeft}>
-          <Text style={styles.settingsIcon}>⚙️</Text>
+          <Ionicons name="settings" size={28} color="#374151" />
           <Text style={styles.settingsText}>Settings & Preferences</Text>
         </View>
         <Text style={styles.settingsChevron}>›</Text>
@@ -126,9 +130,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarIcon: {
-    fontSize: 40,
-  },
   profileName: {
     fontSize: 26,
     fontWeight: 'bold',
@@ -159,9 +160,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     marginBottom: 20,
-  },
-  cardHeaderIcon: {
-    fontSize: 28,
   },
   cardTitle: {
     fontSize: 22,
@@ -196,9 +194,15 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 8,
   },
+  goalRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
   goalText: {
     fontSize: 18,
     color: '#1F2937',
+    flex: 1,
   },
   scheduleRow: {
     flexDirection: 'row',

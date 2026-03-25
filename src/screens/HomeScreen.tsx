@@ -9,6 +9,7 @@ import {
 import {useNavigation} from '@react-navigation/native';
 import type {BottomTabNavigationProp} from '@react-navigation/bottom-tabs';
 import type {TabParamList} from '../types';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 type HomeNavProp = BottomTabNavigationProp<TabParamList, 'Home'>;
 
@@ -26,7 +27,7 @@ export default function HomeScreen() {
             <Text style={styles.goalLabel}>Today's Goal</Text>
             <Text style={styles.goalValue}>20 minutes of exercise</Text>
           </View>
-          <Text style={styles.goalIcon}>📅</Text>
+          <Ionicons name="calendar" size={40} color="#2563EB" />
         </View>
       </View>
 
@@ -36,7 +37,7 @@ export default function HomeScreen() {
         onPress={() => navigation.navigate('MyProgram')}
         activeOpacity={0.8}>
         <View style={styles.actionIconBox}>
-          <Text style={styles.actionEmoji}>▶️</Text>
+          <Ionicons name="play" size={28} color="#FFFFFF" />
         </View>
         <View style={styles.actionText}>
           <Text style={styles.actionTitle}>Start Today's Program</Text>
@@ -49,7 +50,7 @@ export default function HomeScreen() {
         onPress={() => navigation.navigate('ExerciseLibrary')}
         activeOpacity={0.8}>
         <View style={[styles.actionIconBox, styles.greenIconBox]}>
-          <Text style={styles.actionEmoji}>🏅</Text>
+          <Ionicons name="trophy" size={28} color="#FFFFFF" />
         </View>
         <View style={styles.actionText}>
           <Text style={styles.actionTitle}>Browse Exercises</Text>
@@ -62,7 +63,7 @@ export default function HomeScreen() {
       {/* Progress Section */}
       <View style={styles.progressCard}>
         <View style={styles.progressHeader}>
-          <Text style={styles.progressIcon}>📈</Text>
+          <Ionicons name="trending-up" size={32} color="#22C55E" />
           <Text style={styles.progressTitle}>Your Progress</Text>
         </View>
         <View style={styles.statsRow}>
@@ -140,9 +141,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#2563EB',
   },
-  goalIcon: {
-    fontSize: 40,
-  },
   actionCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 24,
@@ -175,9 +173,6 @@ const styles = StyleSheet.create({
   greenIconBox: {
     backgroundColor: '#22C55E',
   },
-  actionEmoji: {
-    fontSize: 28,
-  },
   actionText: {
     flex: 1,
   },
@@ -208,9 +203,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     marginBottom: 20,
-  },
-  progressIcon: {
-    fontSize: 32,
   },
   progressTitle: {
     fontSize: 24,

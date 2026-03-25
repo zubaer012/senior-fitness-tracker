@@ -9,6 +9,7 @@ import {
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import type {RootStackParamList, Exercise} from '../types';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 type NavProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -74,14 +75,14 @@ export default function MyProgramScreen() {
         </Text>
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
-            <Text style={styles.statIcon}>⏱️</Text>
+            <Ionicons name="timer-outline" size={28} color="#BFDBFE" />
             <View>
               <Text style={styles.statLabel}>Total Time</Text>
               <Text style={styles.statValue}>{totalMinutes} minutes</Text>
             </View>
           </View>
           <View style={styles.statItem}>
-            <Text style={styles.statIcon}>✅</Text>
+            <Ionicons name="checkmark-circle" size={28} color="#BFDBFE" />
             <View>
               <Text style={styles.statLabel}>Completed</Text>
               <Text style={styles.statValue}>
@@ -108,9 +109,11 @@ export default function MyProgramScreen() {
           }
           activeOpacity={0.8}>
           <View style={styles.exerciseRow}>
-            <Text style={styles.checkIcon}>
-              {exercise.completed ? '✅' : '⬜'}
-            </Text>
+            <Ionicons
+              name={exercise.completed ? 'checkmark-circle' : 'square-outline'}
+              size={28}
+              color={exercise.completed ? '#22C55E' : '#D1D5DB'}
+            />
             <View style={styles.exerciseInfo}>
               <Text style={styles.exerciseName}>{exercise.name}</Text>
               <View style={styles.badgeRow}>
@@ -138,9 +141,12 @@ export default function MyProgramScreen() {
 
       {/* Encouragement */}
       <View style={styles.encourageBox}>
-        <Text style={styles.encourageText}>
-          💪 Great progress! Keep up the excellent work!
-        </Text>
+        <View style={styles.encourageRow}>
+          <Ionicons name="barbell" size={24} color="#92400E" />
+          <Text style={styles.encourageText}>
+            Great progress! Keep up the excellent work!
+          </Text>
+        </View>
       </View>
     </ScrollView>
   );
@@ -188,9 +194,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  statIcon: {
-    fontSize: 28,
-  },
   statLabel: {
     fontSize: 16,
     color: '#BFDBFE',
@@ -229,9 +232,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-  },
-  checkIcon: {
-    fontSize: 28,
   },
   exerciseInfo: {
     flex: 1,
@@ -278,10 +278,15 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: '#FDE047',
   },
+  encourageRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
   encourageText: {
     fontSize: 20,
     fontWeight: '600',
     color: '#1F2937',
-    textAlign: 'center',
   },
 });

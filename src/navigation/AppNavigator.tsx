@@ -1,8 +1,8 @@
 import React from 'react';
-import {Text} from 'react-native';
 import {NavigationContainer} from '@react-navigation/native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 import HomeScreen from '../screens/HomeScreen';
 import MyProgramScreen from '../screens/MyProgramScreen';
@@ -17,15 +17,17 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 function TabIcon({label, focused}: {label: string; focused: boolean}) {
   const icons: Record<string, string> = {
-    Home: '🏠',
-    MyProgram: '▶️',
-    ExerciseLibrary: '📚',
-    Profile: '👤',
+    Home: 'home',
+    MyProgram: 'play',
+    ExerciseLibrary: 'library',
+    Profile: 'person',
   };
   return (
-    <Text style={{fontSize: focused ? 28 : 24, opacity: focused ? 1 : 0.6}}>
-      {icons[label]}
-    </Text>
+    <Ionicons
+      name={icons[label]}
+      size={focused ? 28 : 24}
+      color={focused ? '#2563EB' : '#9CA3AF'}
+    />
   );
 }
 
