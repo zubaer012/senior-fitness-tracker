@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import type {RootStackParamList} from '../types';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+import {Timer, Play, Pause, List, CheckCircle2, AlertTriangle} from 'lucide-react-native';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ExerciseDetail'>;
 
@@ -51,8 +51,8 @@ export default function ExerciseDetailScreen({route}: Props) {
       <View style={styles.headerCard}>
         <Text style={styles.exerciseTitle}>{exercise.name}</Text>
         <View style={styles.badgeRow}>
-          <View style={[styles.badge, styles.blueBadge, {flexDirection: 'row', alignItems: 'center', gap: 4}]}>
-            <Ionicons name="timer-outline" size={16} color="#1D4ED8" />
+          <View style={[styles.badge, styles.blueBadge, styles.badgeWithIcon]}>
+            <Timer size={16} color="#1D4ED8" />
             <Text style={[styles.badgeText, {color: '#1D4ED8'}]}>
               {exercise.duration}
             </Text>
@@ -76,7 +76,7 @@ export default function ExerciseDetailScreen({route}: Props) {
         <Text style={styles.sectionTitle}>Video Guide</Text>
         <View style={styles.videoPlaceholder}>
           <TouchableOpacity style={styles.playButton} activeOpacity={0.8}>
-            <Ionicons name="play" size={32} color="#FFFFFF" style={{marginLeft: 4}} />
+            <Play size={32} color="#FFFFFF" />
           </TouchableOpacity>
         </View>
         <View style={styles.videoControls}>
@@ -84,7 +84,7 @@ export default function ExerciseDetailScreen({route}: Props) {
             style={[styles.controlButton, styles.playControlBtn]}
             activeOpacity={0.8}>
             <View style={styles.controlButtonInner}>
-              <Ionicons name="play" size={18} color="#FFFFFF" />
+              <Play size={18} color="#FFFFFF" />
               <Text style={styles.controlButtonText}>Play Video</Text>
             </View>
           </TouchableOpacity>
@@ -92,7 +92,7 @@ export default function ExerciseDetailScreen({route}: Props) {
             style={[styles.controlButton, styles.pauseControlBtn]}
             activeOpacity={0.8}>
             <View style={styles.controlButtonInner}>
-              <Ionicons name="pause" size={18} color="#374151" />
+              <Pause size={18} color="#374151" />
               <Text style={styles.pauseButtonText}>Pause</Text>
             </View>
           </TouchableOpacity>
@@ -102,7 +102,7 @@ export default function ExerciseDetailScreen({route}: Props) {
       {/* Step-by-Step */}
       <View style={[styles.sectionCard, styles.greenBorder]}>
         <View style={styles.sectionTitleRow}>
-          <Ionicons name="list-outline" size={22} color="#111827" />
+          <List size={22} color="#111827" />
           <Text style={styles.sectionTitleText}>Step-by-Step Instructions</Text>
         </View>
         {exercise.steps.map((step, index) => (
@@ -120,7 +120,7 @@ export default function ExerciseDetailScreen({route}: Props) {
         <Text style={styles.sectionTitle}>Benefits</Text>
         {exercise.benefits.map((benefit, index) => (
           <View key={index} style={styles.benefitRow}>
-            <Ionicons name="checkmark-circle" size={24} color="#16A34A" />
+            <CheckCircle2 size={24} color="#16A34A" />
             <Text style={styles.benefitText}>{benefit}</Text>
           </View>
         ))}
@@ -129,12 +129,12 @@ export default function ExerciseDetailScreen({route}: Props) {
       {/* Safety Tips */}
       <View style={styles.safetyCard}>
         <View style={styles.sectionTitleRow}>
-          <Ionicons name="warning" size={22} color="#D97706" />
+          <AlertTriangle size={22} color="#D97706" />
           <Text style={styles.sectionTitleText}>Safety Tips</Text>
         </View>
         {exercise.tips.map((tip, index) => (
           <View key={index} style={styles.tipRow}>
-            <Ionicons name="warning" size={20} color="#D97706" />
+            <AlertTriangle size={20} color="#D97706" />
             <Text style={styles.tipText}>{tip}</Text>
           </View>
         ))}
@@ -147,7 +147,7 @@ export default function ExerciseDetailScreen({route}: Props) {
         activeOpacity={0.8}>
         <View style={styles.completeButtonInner}>
           {isCompleted && (
-            <Ionicons name="checkmark-circle" size={20} color="#FFFFFF" />
+            <CheckCircle2 size={20} color="#FFFFFF" />
           )}
           <Text
             style={[
@@ -196,6 +196,11 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 16,
     alignItems: 'center',
+  },
+  badgeWithIcon: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   badge: {
     paddingHorizontal: 14,
