@@ -10,6 +10,7 @@ import {useNavigation} from '@react-navigation/native';
 import type {BottomTabNavigationProp} from '@react-navigation/bottom-tabs';
 import type {TabParamList} from '../types';
 import {Calendar, Play, Trophy, TrendingUp} from 'lucide-react-native';
+import {currentUser} from '@shared/data/user';
 
 type HomeNavProp = BottomTabNavigationProp<TabParamList, 'Home'>;
 
@@ -20,12 +21,12 @@ export default function HomeScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       {/* Welcome Card */}
       <View style={styles.welcomeCard}>
-        <Text style={styles.welcomeTitle}>Welcome back, Margaret!</Text>
+        <Text style={styles.welcomeTitle}>Welcome back, {currentUser.firstName}!</Text>
         <Text style={styles.welcomeSubtitle}>Ready to stay active today?</Text>
         <View style={styles.goalBox}>
           <View style={styles.goalTextContainer}>
             <Text style={styles.goalLabel}>Today's Goal</Text>
-            <Text style={styles.goalValue}>20 minutes of exercise</Text>
+            <Text style={styles.goalValue}>{currentUser.dailyGoalMinutes} minutes of exercise</Text>
           </View>
           <Calendar size={40} color="#2563EB" />
         </View>

@@ -1,20 +1,7 @@
 import React from 'react';
 import {ScrollView, View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import {User, Flag, Trophy, CheckCircle2, Calendar, Settings} from 'lucide-react-native';
-
-const programDetails = [
-  {label: 'Prescribed by:', value: 'Dr. Sarah Smith'},
-  {label: 'Program Type:', value: 'Gentle Mobility & Strength'},
-  {label: 'Duration:', value: '12 weeks (Week 3 of 12)'},
-  {label: 'Frequency:', value: '5 days per week'},
-];
-
-const goals = [
-  'Improve balance and prevent falls',
-  'Increase leg and arm strength',
-  'Maintain flexibility and mobility',
-  'Build confidence in daily activities',
-];
+import {currentUser} from '@shared/data/user';
 
 const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 const weekends = ['Saturday', 'Sunday'];
@@ -28,8 +15,8 @@ export default function ProfileScreen() {
           <User size={40} color="#2563EB" />
         </View>
         <View>
-          <Text style={styles.profileName}>Margaret Johnson</Text>
-          <Text style={styles.profileMeta}>Age: 72 • Member since 2024</Text>
+          <Text style={styles.profileName}>{currentUser.firstName} {currentUser.lastName}</Text>
+          <Text style={styles.profileMeta}>Age: {currentUser.age} • Member since {currentUser.memberSince}</Text>
         </View>
       </View>
 
@@ -39,7 +26,12 @@ export default function ProfileScreen() {
           <Flag size={28} color="#374151" />
           <Text style={styles.cardTitle}>Your Program Details</Text>
         </View>
-        {programDetails.map((item, index) => (
+        {[
+          {label: 'Prescribed by:', value: currentUser.prescribedBy},
+          {label: 'Program Type:', value: currentUser.programType},
+          {label: 'Duration:', value: currentUser.programDuration},
+          {label: 'Frequency:', value: currentUser.frequency},
+        ].map((item, index) => (
           <View key={index} style={styles.detailRow}>
             <Text style={styles.detailLabel}>{item.label}</Text>
             <Text style={styles.detailValue}>{item.value}</Text>
@@ -53,7 +45,7 @@ export default function ProfileScreen() {
           <Trophy size={28} color="#16A34A" />
           <Text style={styles.cardTitle}>Your Goals</Text>
         </View>
-        {goals.map((goal, index) => (
+        {currentUser.goals.map((goal, index) => (
           <View key={index} style={styles.goalItem}>
             <View style={styles.goalRow}>
               <CheckCircle2 size={20} color="#16A34A" />
@@ -73,7 +65,7 @@ export default function ProfileScreen() {
           <View key={day} style={styles.scheduleRow}>
             <Text style={styles.scheduleDay}>{day}</Text>
             <View style={styles.scheduleBadge}>
-              <Text style={styles.scheduleBadgeText}>20 minutes</Text>
+              <Text style={styles.scheduleBadgeText}>{currentUser.dailyGoalMinutes} minutes</Text>
             </View>
           </View>
         ))}

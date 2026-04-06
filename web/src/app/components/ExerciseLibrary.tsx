@@ -1,79 +1,57 @@
 import { Link } from "react-router";
 import { Search } from "lucide-react";
 import { useState } from "react";
+import { categories, getExercisesByCategory } from "@shared/data/exercises";
+
+const PREVIEW_COUNT = 3;
+
+const colorMap = {
+  blue: {
+    border: "border-blue-400",
+    bg: "bg-blue-50",
+    text: "text-blue-700",
+    hover: "hover:border-blue-600",
+    viewAllBorder: "border-blue-300",
+  },
+  green: {
+    border: "border-green-400",
+    bg: "bg-green-50",
+    text: "text-green-700",
+    hover: "hover:border-green-600",
+    viewAllBorder: "border-green-300",
+  },
+  purple: {
+    border: "border-purple-400",
+    bg: "bg-purple-50",
+    text: "text-purple-700",
+    hover: "hover:border-purple-600",
+    viewAllBorder: "border-purple-300",
+  },
+  orange: {
+    border: "border-orange-400",
+    bg: "bg-orange-50",
+    text: "text-orange-700",
+    hover: "hover:border-orange-600",
+    viewAllBorder: "border-orange-300",
+  },
+};
 
 export function ExerciseLibrary() {
   const [searchTerm, setSearchTerm] = useState("");
 
-  const categories = [
-    {
-      name: "Chair Exercises",
-      count: 12,
-      color: "blue",
-      exercises: [
-        { id: "1", name: "Seated Marching" },
-        { id: "2", name: "Arm Circles" },
-        { id: "3", name: "Ankle Rotations" },
-      ],
-    },
-    {
-      name: "Balance",
-      count: 8,
-      color: "green",
-      exercises: [
-        { id: "6", name: "Standing Balance" },
-        { id: "7", name: "Heel-Toe Walk" },
-        { id: "8", name: "Single Leg Stand" },
-      ],
-    },
-    {
-      name: "Flexibility",
-      count: 10,
-      color: "purple",
-      exercises: [
-        { id: "9", name: "Neck Stretches" },
-        { id: "10", name: "Shoulder Rolls" },
-        { id: "11", name: "Gentle Back Stretch" },
-      ],
-    },
-    {
-      name: "Strength",
-      count: 15,
-      color: "orange",
-      exercises: [
-        { id: "4", name: "Seated Knee Extensions" },
-        { id: "12", name: "Wall Push-ups" },
-        { id: "13", name: "Bicep Curls" },
-      ],
-    },
-  ];
+  const enrichedCategories = categories.map((cat) => ({
+    ...cat,
+    exercises: getExercisesByCategory(cat.id),
+  }));
 
-  const colorMap = {
-    blue: {
-      border: "border-blue-400",
-      bg: "bg-blue-50",
-      text: "text-blue-700",
-      hover: "hover:border-blue-600",
-    },
-    green: {
-      border: "border-green-400",
-      bg: "bg-green-50",
-      text: "text-green-700",
-      hover: "hover:border-green-600",
-    },
-    purple: {
-      border: "border-purple-400",
-      bg: "bg-purple-50",
-      text: "text-purple-700",
-      hover: "hover:border-purple-600",
-    },
-    orange: {
-      border: "border-orange-400",
-      bg: "bg-orange-50",
-      text: "text-orange-700",
-      hover: "hover:border-orange-600",
-    },
-  };
+  const filteredCategories = enrichedCategories
+    .map((cat) => ({
+      ...cat,
+      exercises: cat.exercises.filter((ex) =>
+        ex.name.toLowerCase().includes(searchTerm.toLowerCase())
+      ),
+    }))
+    .filter((cat) => cat.exercises.length > 0 || searchTerm === "");
 
   return (
     <div className="p-8 max-w-4xl mx-auto">
@@ -101,10 +79,16 @@ export function ExerciseLibrary() {
 
       {/* Categories */}
       <div className="space-y-8">
-        {categories.map((category) => {
+        {filteredCategories.map((category) => {
           const colors = colorMap[category.color as keyof typeof colorMap];
+          const previewExercises = searchTerm
+            ? category.exercises
+            : category.exercises.slice(0, PREVIEW_COUNT);
+          const hasMore =
+            !searchTerm && category.exercises.length > PREVIEW_COUNT;
+
           return (
-            <div key={category.name}>
+            <div key={category.id}>
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-3xl font-bold text-gray-900">
                   {category.name}
@@ -112,28 +96,52 @@ export function ExerciseLibrary() {
                 <span
                   className={`${colors.bg} ${colors.text} px-5 py-2 rounded-full text-xl font-bold`}
                 >
-                  {category.count} exercises
+                  {category.exercises.length} exercises
                 </span>
               </div>
               <div className="grid grid-cols-1 gap-4">
-                {category.exercises.map((exercise) => (
+                {previewExercises.map((exercise) => (
                   <Link
                     key={exercise.id}
                     to={`/exercise/${exercise.id}`}
+                    state={{ from: "/exercise-library", fromLabel: "Back to Library" }}
                     className={`bg-white rounded-2xl shadow-md p-6 border-4 ${colors.border} ${colors.hover} transition-all hover:shadow-lg`}
                   >
                     <div className="flex items-center justify-between">
-                      <h4 className="text-2xl font-bold text-gray-900">
-                        {exercise.name}
-                      </h4>
+                      <div className="flex-1">
+                        <h4 className="text-2xl font-bold text-gray-900 mb-2">
+                          {exercise.name}
+                        </h4>
+                        <div className="flex flex-wrap gap-3 text-lg">
+                          <span className="bg-blue-100 text-blue-700 px-4 py-1 rounded-full font-semibold">
+                            {exercise.duration}
+                          </span>
+                          <span className="bg-purple-100 text-purple-700 px-4 py-1 rounded-full font-semibold">
+                            {exercise.difficulty}
+                          </span>
+                          <span className="bg-orange-100 text-orange-700 px-4 py-1 rounded-full font-semibold">
+                            {exercise.bodyPart}
+                          </span>
+                        </div>
+                      </div>
                       <button
-                        className={`${colors.bg} ${colors.text} px-6 py-3 rounded-xl text-xl font-bold hover:opacity-80 transition-opacity`}
+                        className={`${colors.bg} ${colors.text} px-6 py-3 rounded-xl text-xl font-bold hover:opacity-80 transition-opacity ml-4`}
                       >
-                        View Video →
+                        View →
                       </button>
                     </div>
                   </Link>
                 ))}
+
+                {hasMore && (
+                  <Link
+                    to={`/category/${category.id}`}
+                    state={{ categoryName: category.name, color: category.color }}
+                    className={`block text-center py-5 rounded-2xl border-4 border-dashed ${colors.viewAllBorder} ${colors.text} text-xl font-bold hover:opacity-80 transition-opacity`}
+                  >
+                    View all {category.exercises.length} exercises →
+                  </Link>
+                )}
               </div>
             </div>
           );

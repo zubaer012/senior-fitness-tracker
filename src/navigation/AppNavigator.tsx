@@ -8,6 +8,7 @@ import HomeScreen from '../screens/HomeScreen';
 import MyProgramScreen from '../screens/MyProgramScreen';
 import ExerciseLibraryScreen from '../screens/ExerciseLibraryScreen';
 import ExerciseDetailScreen from '../screens/ExerciseDetailScreen';
+import CategoryExercisesScreen from '../screens/CategoryExercisesScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 
 import type {RootStackParamList, TabParamList} from '../types';
@@ -95,6 +96,16 @@ export default function AppNavigator() {
             headerTitleStyle: {color: '#FFFFFF', fontSize: 22},
             headerTintColor: '#FFFFFF',
           }}
+        />
+        <Stack.Screen
+          name="CategoryExercises"
+          component={CategoryExercisesScreen}
+          options={({route}) => ({
+            title: route.params.categoryName,
+            headerStyle: {backgroundColor: '#2563EB'},
+            headerTitleStyle: {color: '#FFFFFF', fontSize: 22},
+            headerTintColor: '#FFFFFF',
+          })}
         />
       </Stack.Navigator>
     </NavigationContainer>

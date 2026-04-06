@@ -1,4 +1,15 @@
 import { User, Calendar, Award, Target, Settings } from "lucide-react";
+import { currentUser } from "@shared/data/user";
+
+const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+const weekends = ["Saturday", "Sunday"];
+
+const programDetails = [
+  { label: "Prescribed by:", value: currentUser.prescribedBy },
+  { label: "Program Type:", value: currentUser.programType },
+  { label: "Duration:", value: currentUser.programDuration },
+  { label: "Frequency:", value: currentUser.frequency },
+];
 
 export function Profile() {
   return (
@@ -10,8 +21,12 @@ export function Profile() {
             <User className="w-20 h-20 text-blue-500" />
           </div>
           <div>
-            <h2 className="text-4xl font-bold mb-2">Margaret Johnson</h2>
-            <p className="text-2xl opacity-90">Age: 72 • Member since 2024</p>
+            <h2 className="text-4xl font-bold mb-2">
+              {currentUser.firstName} {currentUser.lastName}
+            </h2>
+            <p className="text-2xl opacity-90">
+              Age: {currentUser.age} • Member since {currentUser.memberSince}
+            </p>
           </div>
         </div>
       </div>
@@ -23,30 +38,17 @@ export function Profile() {
           Your Program Details
         </h3>
         <div className="space-y-4">
-          <div className="flex justify-between items-center p-4 bg-gray-50 rounded-xl">
-            <span className="text-2xl text-gray-700">Prescribed by:</span>
-            <span className="text-2xl font-bold text-gray-900">
-              Dr. Sarah Smith
-            </span>
-          </div>
-          <div className="flex justify-between items-center p-4 bg-gray-50 rounded-xl">
-            <span className="text-2xl text-gray-700">Program Type:</span>
-            <span className="text-2xl font-bold text-gray-900">
-              Gentle Mobility & Strength
-            </span>
-          </div>
-          <div className="flex justify-between items-center p-4 bg-gray-50 rounded-xl">
-            <span className="text-2xl text-gray-700">Duration:</span>
-            <span className="text-2xl font-bold text-gray-900">
-              12 weeks (Week 3 of 12)
-            </span>
-          </div>
-          <div className="flex justify-between items-center p-4 bg-gray-50 rounded-xl">
-            <span className="text-2xl text-gray-700">Frequency:</span>
-            <span className="text-2xl font-bold text-gray-900">
-              5 days per week
-            </span>
-          </div>
+          {programDetails.map((item) => (
+            <div
+              key={item.label}
+              className="flex justify-between items-center p-4 bg-gray-50 rounded-xl"
+            >
+              <span className="text-2xl text-gray-700">{item.label}</span>
+              <span className="text-2xl font-bold text-gray-900">
+                {item.value}
+              </span>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -57,26 +59,11 @@ export function Profile() {
           Your Goals
         </h3>
         <ul className="space-y-4">
-          <li className="p-4 bg-green-50 rounded-xl">
-            <p className="text-2xl text-gray-800">
-              ✓ Improve balance and prevent falls
-            </p>
-          </li>
-          <li className="p-4 bg-green-50 rounded-xl">
-            <p className="text-2xl text-gray-800">
-              ✓ Increase leg and arm strength
-            </p>
-          </li>
-          <li className="p-4 bg-green-50 rounded-xl">
-            <p className="text-2xl text-gray-800">
-              ✓ Maintain flexibility and mobility
-            </p>
-          </li>
-          <li className="p-4 bg-green-50 rounded-xl">
-            <p className="text-2xl text-gray-800">
-              ✓ Build confidence in daily activities
-            </p>
-          </li>
+          {currentUser.goals.map((goal, index) => (
+            <li key={index} className="p-4 bg-green-50 rounded-xl">
+              <p className="text-2xl text-gray-800">✓ {goal}</p>
+            </li>
+          ))}
         </ul>
       </div>
 
@@ -87,24 +74,18 @@ export function Profile() {
           Weekly Schedule
         </h3>
         <div className="space-y-3">
-          {[
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-          ].map((day) => (
+          {weekdays.map((day) => (
             <div
               key={day}
               className="flex justify-between items-center p-4 bg-purple-50 rounded-xl border-2 border-purple-200"
             >
               <span className="text-2xl font-bold text-gray-900">{day}</span>
               <span className="text-xl text-purple-700 bg-white px-4 py-2 rounded-lg font-semibold">
-                20 minutes
+                {currentUser.dailyGoalMinutes} minutes
               </span>
             </div>
           ))}
-          {["Saturday", "Sunday"].map((day) => (
+          {weekends.map((day) => (
             <div
               key={day}
               className="flex justify-between items-center p-4 bg-gray-100 rounded-xl"

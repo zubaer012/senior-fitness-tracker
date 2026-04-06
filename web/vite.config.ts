@@ -14,6 +14,8 @@ export default defineConfig({
     alias: {
       // Alias @ to the src directory
       '@': path.resolve(__dirname, './src'),
+      // Alias @shared to the repo-level shared directory
+      '@shared': path.resolve(__dirname, '../shared'),
     },
   },
 

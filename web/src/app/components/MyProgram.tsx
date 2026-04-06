@@ -1,62 +1,29 @@
 import { Link } from "react-router";
 import { Clock, ChevronRight, CheckCircle2 } from "lucide-react";
+import { currentUser } from "@shared/data/user";
+import { getExercisesByIds } from "@shared/data/exercises";
+
+// Load program exercises from local DB in the order defined on the user record.
+// The first two are pre-marked completed; the rest are pending.
+const programExercises = getExercisesByIds(currentUser.programExerciseIds).map(
+  (ex, index) => ({ ...ex, completed: index < 2 })
+);
 
 export function MyProgram() {
-  const exercises = [
-    {
-      id: "1",
-      name: "Seated Marching",
-      duration: "5 minutes",
-      completed: true,
-      difficulty: "Easy",
-      bodyPart: "Legs",
-    },
-    {
-      id: "2",
-      name: "Arm Circles",
-      duration: "3 minutes",
-      completed: true,
-      difficulty: "Easy",
-      bodyPart: "Arms",
-    },
-    {
-      id: "3",
-      name: "Ankle Rotations",
-      duration: "4 minutes",
-      completed: false,
-      difficulty: "Easy",
-      bodyPart: "Ankles",
-    },
-    {
-      id: "4",
-      name: "Seated Knee Extensions",
-      duration: "5 minutes",
-      completed: false,
-      difficulty: "Moderate",
-      bodyPart: "Legs",
-    },
-    {
-      id: "5",
-      name: "Shoulder Rolls",
-      duration: "3 minutes",
-      completed: false,
-      difficulty: "Easy",
-      bodyPart: "Shoulders",
-    },
-  ];
-
-  const totalMinutes = exercises.reduce(
+  const totalMinutes = programExercises.reduce(
     (acc, ex) => acc + parseInt(ex.duration),
     0
   );
-  const completedCount = exercises.filter((ex) => ex.completed).length;
+  const completedCount = programExercises.filter((ex) => ex.completed).length;
 
   return (
     <div className="p-8 max-w-4xl mx-auto">
       {/* Program Header */}
       <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-3xl shadow-lg p-8 mb-8 text-white border-4 border-blue-700">
         <h2 className="text-4xl font-bold mb-4">Your Daily Program</h2>
-        <p className="text-2xl mb-6">Personalized for you by Dr. Smith</p>
+        <p className="text-2xl mb-6">
+          Personalized for you by {currentUser.prescribedBy}
+        </p>
         <div className="flex gap-8 items-center">
           <div className="flex items-center gap-3">
             <Clock className="w-10 h-10" />
@@ -70,7 +37,7 @@ export function MyProgram() {
             <div>
               <p className="text-xl opacity-90">Completed</p>
               <p className="text-3xl font-bold">
-                {completedCount}/{exercises.length}
+                {completedCount}/{programExercises.length}
               </p>
             </div>
           </div>
@@ -82,7 +49,7 @@ export function MyProgram() {
         <h3 className="text-3xl font-bold text-gray-900 mb-6">
           Today's Exercises
         </h3>
-        {exercises.map((exercise) => (
+        {programExercises.map((exercise) => (
           <Link
             key={exercise.id}
             to={`/exercise/${exercise.id}`}

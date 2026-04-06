@@ -14,7 +14,8 @@ export interface Exercise {
 
 export type RootStackParamList = {
   MainTabs: undefined;
-  ExerciseDetail: { exerciseId: string };
+  ExerciseDetail: {exerciseId: string};
+  CategoryExercises: {categoryId: string; categoryName: string; color: string};
 };
 
 export type TabParamList = {

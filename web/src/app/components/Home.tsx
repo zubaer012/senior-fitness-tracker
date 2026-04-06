@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { Calendar, Play, TrendingUp, Award } from "lucide-react";
+import { currentUser } from "@shared/data/user";
 
 export function Home() {
   return (
@@ -7,7 +8,7 @@ export function Home() {
       {/* Welcome Section */}
       <div className="bg-white rounded-3xl shadow-lg p-8 mb-8 border-4 border-gray-200">
         <h2 className="text-3xl font-bold text-gray-900 mb-4">
-          Welcome back, Margaret!
+          Welcome back, {currentUser.firstName}!
         </h2>
         <p className="text-2xl text-gray-700 mb-6">
           Ready to stay active today?
@@ -17,7 +18,7 @@ export function Home() {
             <div>
               <p className="text-xl text-gray-600 mb-2">Today's Goal</p>
               <p className="text-3xl font-bold text-blue-600">
-                20 minutes of exercise
+                {currentUser.dailyGoalMinutes} minutes of exercise
               </p>
             </div>
             <Calendar className="w-16 h-16 text-blue-500" />

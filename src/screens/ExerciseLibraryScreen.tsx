@@ -11,51 +11,12 @@ import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import type {RootStackParamList} from '../types';
 import {Search} from 'lucide-react-native';
+import {categories, getExercisesByCategory} from '@shared/data/exercises';
 
 type NavProp = NativeStackNavigationProp<RootStackParamList>;
 
-const categories = [
-  {
-    name: 'Chair Exercises',
-    count: 12,
-    color: 'blue',
-    exercises: [
-      {id: '1', name: 'Seated Marching'},
-      {id: '2', name: 'Arm Circles'},
-      {id: '3', name: 'Ankle Rotations'},
-    ],
-  },
-  {
-    name: 'Balance',
-    count: 8,
-    color: 'green',
-    exercises: [
-      {id: '6', name: 'Standing Balance'},
-      {id: '7', name: 'Heel-Toe Walk'},
-      {id: '8', name: 'Single Leg Stand'},
-    ],
-  },
-  {
-    name: 'Flexibility',
-    count: 10,
-    color: 'purple',
-    exercises: [
-      {id: '9', name: 'Neck Stretches'},
-      {id: '10', name: 'Shoulder Rolls'},
-      {id: '11', name: 'Gentle Back Stretch'},
-    ],
-  },
-  {
-    name: 'Strength',
-    count: 15,
-    color: 'orange',
-    exercises: [
-      {id: '4', name: 'Seated Knee Extensions'},
-      {id: '12', name: 'Wall Push-ups'},
-      {id: '13', name: 'Bicep Curls'},
-    ],
-  },
-];
+// Number of exercises to show as a preview per category
+const PREVIEW_COUNT = 3;
 
 const colorStyles = {
   blue: {
@@ -96,7 +57,13 @@ export default function ExerciseLibraryScreen() {
   const navigation = useNavigation<NavProp>();
   const [searchTerm, setSearchTerm] = useState('');
 
-  const filteredCategories = categories
+  // Build enriched category list from DB
+  const enrichedCategories = categories.map(cat => ({
+    ...cat,
+    exercises: getExercisesByCategory(cat.id),
+  }));
+
+  const filteredCategories = enrichedCategories
     .map(cat => ({
       ...cat,
       exercises: cat.exercises.filter(ex =>
@@ -125,19 +92,24 @@ export default function ExerciseLibraryScreen() {
       {/* Categories */}
       {filteredCategories.map(category => {
         const colors = colorStyles[category.color as keyof typeof colorStyles];
+        const previewExercises = searchTerm
+          ? category.exercises
+          : category.exercises.slice(0, PREVIEW_COUNT);
+        const hasMore = !searchTerm && category.exercises.length > PREVIEW_COUNT;
+
         return (
-          <View key={category.name} style={styles.categorySection}>
+          <View key={category.id} style={styles.categorySection}>
             <View style={styles.categoryHeader}>
               <Text style={styles.categoryName}>{category.name}</Text>
               <View style={[styles.countBadge, {backgroundColor: colors.badge}]}>
                 <Text
                   style={[styles.countBadgeText, {color: colors.badgeText}]}>
-                  {category.count} exercises
+                  {category.exercises.length} exercises
                 </Text>
               </View>
             </View>
 
-            {category.exercises.map(exercise => (
+            {previewExercises.map(exercise => (
               <TouchableOpacity
                 key={exercise.id}
                 style={[
@@ -166,6 +138,26 @@ export default function ExerciseLibraryScreen() {
                 </View>
               </TouchableOpacity>
             ))}
+
+            {hasMore && (
+              <TouchableOpacity
+                style={[
+                  styles.viewAllButton,
+                  {borderColor: colors.border},
+                ]}
+                onPress={() =>
+                  navigation.navigate('CategoryExercises', {
+                    categoryId: category.id,
+                    categoryName: category.name,
+                    color: category.color,
+                  })
+                }
+                activeOpacity={0.8}>
+                <Text style={[styles.viewAllText, {color: colors.badgeText}]}>
+                  View all {category.exercises.length} exercises →
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
         );
       })}
@@ -258,5 +250,17 @@ const styles = StyleSheet.create({
   viewButtonText: {
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  viewAllButton: {
+    borderRadius: 16,
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    paddingVertical: 16,
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  viewAllText: {
+    fontSize: 18,
+    fontWeight: '700',
   },
 });

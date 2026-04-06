@@ -9,41 +9,23 @@ import {
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import type {RootStackParamList} from '../types';
 import {Timer, Play, Pause, List, CheckCircle2, AlertTriangle} from 'lucide-react-native';
+import {getExerciseById} from '@shared/data/exercises';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ExerciseDetail'>;
 
-const exerciseData = {
-  id: 'default',
-  name: 'Seated Marching',
-  duration: '5 minutes',
-  difficulty: 'Easy',
-  bodyPart: 'Legs',
-  description:
-    'A gentle exercise to improve leg strength and circulation while seated safely in a chair.',
-  steps: [
-    'Sit up straight in a sturdy chair',
-    'Keep your feet flat on the floor',
-    'Lift your right knee up as high as comfortable',
-    'Lower it back down slowly',
-    'Repeat with your left knee',
-    'Continue alternating for 5 minutes',
-  ],
-  benefits: [
-    'Improves leg strength',
-    'Increases circulation',
-    'Maintains mobility',
-    'Low impact and safe',
-  ],
-  tips: [
-    'Keep breathing normally throughout',
-    'Stop if you feel dizzy or uncomfortable',
-    'Hold onto the chair sides for balance if needed',
-  ],
-};
-
 export default function ExerciseDetailScreen({route}: Props) {
   const [isCompleted, setIsCompleted] = useState(false);
-  const exercise = {...exerciseData, id: route.params.exerciseId};
+  const exercise = getExerciseById(route.params.exerciseId);
+
+  if (!exercise) {
+    return (
+      <View style={styles.container}>
+        <Text style={{padding: 24, fontSize: 18, color: '#374151'}}>
+          Exercise not found.
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>

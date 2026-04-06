@@ -8,62 +8,28 @@ import {
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import type {RootStackParamList, Exercise} from '../types';
+import type {RootStackParamList} from '../types';
 import {Timer, CheckCircle2, Square, Dumbbell} from 'lucide-react-native';
+import {currentUser} from '@shared/data/user';
+import {getExercisesByIds} from '@shared/data/exercises';
 
 type NavProp = NativeStackNavigationProp<RootStackParamList>;
 
-const exercises: Exercise[] = [
-  {
-    id: '1',
-    name: 'Seated Marching',
-    duration: '5 minutes',
-    completed: true,
-    difficulty: 'Easy',
-    bodyPart: 'Legs',
-  },
-  {
-    id: '2',
-    name: 'Arm Circles',
-    duration: '3 minutes',
-    completed: true,
-    difficulty: 'Easy',
-    bodyPart: 'Arms',
-  },
-  {
-    id: '3',
-    name: 'Ankle Rotations',
-    duration: '4 minutes',
-    completed: false,
-    difficulty: 'Easy',
-    bodyPart: 'Ankles',
-  },
-  {
-    id: '4',
-    name: 'Seated Knee Extensions',
-    duration: '5 minutes',
-    completed: false,
-    difficulty: 'Moderate',
-    bodyPart: 'Legs',
-  },
-  {
-    id: '5',
-    name: 'Shoulder Rolls',
-    duration: '3 minutes',
-    completed: false,
-    difficulty: 'Easy',
-    bodyPart: 'Shoulders',
-  },
-];
+// Load program exercises from local DB in the order defined on the user record.
+// The first two are pre-marked completed; the rest are pending.
+// In a real app, completion state would come from a user-progress Firestore document.
+const programExercises = getExercisesByIds(currentUser.programExerciseIds).map(
+  (ex, index) => ({...ex, completed: index < 2}),
+);
 
 export default function MyProgramScreen() {
   const navigation = useNavigation<NavProp>();
 
-  const totalMinutes = exercises.reduce(
+  const totalMinutes = programExercises.reduce(
     (acc, ex) => acc + parseInt(ex.duration, 10),
     0,
   );
-  const completedCount = exercises.filter(ex => ex.completed).length;
+  const completedCount = programExercises.filter(ex => ex.completed).length;
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -71,7 +37,7 @@ export default function MyProgramScreen() {
       <View style={styles.headerCard}>
         <Text style={styles.headerTitle}>Your Daily Program</Text>
         <Text style={styles.headerSubtitle}>
-          Personalized for you by Dr. Smith
+          Personalized for you by {currentUser.prescribedBy}
         </Text>
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
@@ -86,7 +52,7 @@ export default function MyProgramScreen() {
             <View>
               <Text style={styles.statLabel}>Completed</Text>
               <Text style={styles.statValue}>
-                {completedCount}/{exercises.length}
+                {completedCount}/{programExercises.length}
               </Text>
             </View>
           </View>
@@ -95,7 +61,7 @@ export default function MyProgramScreen() {
 
       {/* Exercise List */}
       <Text style={styles.sectionTitle}>Today's Exercises</Text>
-      {exercises.map(exercise => (
+      {programExercises.map(exercise => (
         <TouchableOpacity
           key={exercise.id}
           style={[
