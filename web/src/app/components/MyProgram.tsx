@@ -1,55 +1,40 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router";
 import { Clock, ChevronRight, CheckCircle2 } from "lucide-react";
 
 export function MyProgram() {
-  const exercises = [
-    {
-      id: "1",
-      name: "Seated Marching",
-      duration: "5 minutes",
-      completed: true,
-      difficulty: "Easy",
-      bodyPart: "Legs",
-    },
-    {
-      id: "2",
-      name: "Arm Circles",
-      duration: "3 minutes",
-      completed: true,
-      difficulty: "Easy",
-      bodyPart: "Arms",
-    },
-    {
-      id: "3",
-      name: "Ankle Rotations",
-      duration: "4 minutes",
-      completed: false,
-      difficulty: "Easy",
-      bodyPart: "Ankles",
-    },
-    {
-      id: "4",
-      name: "Seated Knee Extensions",
-      duration: "5 minutes",
-      completed: false,
-      difficulty: "Moderate",
-      bodyPart: "Legs",
-    },
-    {
-      id: "5",
-      name: "Shoulder Rolls",
-      duration: "3 minutes",
-      completed: false,
-      difficulty: "Easy",
-      bodyPart: "Shoulders",
-    },
-  ];
+  const [exercises, setExercises] = useState(() => {
+      const saved = localStorage.getItem("my-daily-program");
+      if (saved) return JSON.parse(saved);
+
+      return [
+        { id: "1", name: "Seated Marching", duration: "5 minutes", completed: false, difficulty: "Easy", bodyPart: "Legs" },
+        { id: "2", name: "Arm Circles", duration: "3 minutes", completed: false, difficulty: "Easy", bodyPart: "Arms" },
+        { id: "3", name: "Ankle Rotations", duration: "4 minutes", completed: false, difficulty: "Easy", bodyPart: "Ankles" },
+        { id: "4", name: "Seated Knee Extensions", duration: "5 minutes", completed: false, difficulty: "Moderate", bodyPart: "Legs" },
+        { id: "5", name: "Shoulder Rolls", duration: "3 minutes", completed: false, difficulty: "Easy", bodyPart: "Shoulders" },
+     ];
+  });
+
+  useEffect(() => {
+      localStorage.setItem("my-daily-program", JSON.stringify(exercises));
+    }, [exercises]);
 
   const totalMinutes = exercises.reduce(
     (acc, ex) => acc + parseInt(ex.duration),
     0
   );
   const completedCount = exercises.filter((ex) => ex.completed).length;
+
+  const handleToggle = (e, id) => {
+      // 1. STOP the click from reaching the <Link>
+      e.stopPropagation();
+
+      // 2. Update the state
+      setExercises(prev => prev.map(ex =>
+        ex.id === id ? { ...ex, completed: !ex.completed } : ex
+      ));
+    };
 
   return (
     <div className="p-8 max-w-4xl mx-auto">
@@ -94,11 +79,13 @@ export function MyProgram() {
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4 flex-1">
-                {exercise.completed ? (
-                  <CheckCircle2 className="w-12 h-12 text-green-500 flex-shrink-0" />
-                ) : (
-                  <div className="w-12 h-12 rounded-full border-4 border-gray-300 flex-shrink-0" />
-                )}
+                <input
+                    type="checkbox"
+                    checked={exercise.completed}
+                    onChange={(e) => handleToggle(e, exercise.id)}
+                    onClick={(e) => e.stopPropagation()} // Extra safety for some browsers
+                    className="w-12 h-12 accent-green-500 cursor-pointer flex-shrink-0"
+                />
                 <div className="flex-1">
                   <h4 className="text-2xl font-bold text-gray-900 mb-2">
                     {exercise.name}
