@@ -1,4 +1,4 @@
-import { useParams, useLocation, Link } from "react-router";
+import { useParams, useLocation, Link, useNavigate } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import { getExercisesByCategory, categories } from "@shared/data/exercises";
 import type { CategoryId } from "@shared/data/exercises";
@@ -33,6 +33,7 @@ const colorMap = {
 export function CategoryExercises() {
   const { id } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
 
   const category = categories.find((c) => c.id === id);
   const exercises = id
@@ -95,9 +96,18 @@ export function CategoryExercises() {
                   <span className="bg-purple-100 text-purple-700 px-4 py-1 rounded-full font-semibold">
                     {exercise.difficulty}
                   </span>
-                  <span className="bg-orange-100 text-orange-700 px-4 py-1 rounded-full font-semibold">
-                    {exercise.bodyPart}
-                  </span>
+                  {exercise.tags.slice(0, 2).map((tag) => (
+                    <button
+                      key={tag}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigate(`/tag/${encodeURIComponent(tag)}`);
+                      }}
+                      className="bg-teal-100 text-teal-700 px-4 py-1 rounded-full font-semibold hover:bg-teal-200 transition-colors cursor-pointer"
+                    >
+                      {tag}
+                    </button>
+                  ))}
                 </div>
               </div>
               <button

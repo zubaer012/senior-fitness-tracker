@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { categories, getExercisesByCategory } from "@shared/data/exercises";
@@ -38,6 +38,7 @@ const colorMap = {
 
 export function ExerciseLibrary() {
   const [searchTerm, setSearchTerm] = useState("");
+  const navigate = useNavigate();
 
   const enrichedCategories = categories.map((cat) => ({
     ...cat,
@@ -47,9 +48,13 @@ export function ExerciseLibrary() {
   const filteredCategories = enrichedCategories
     .map((cat) => ({
       ...cat,
-      exercises: cat.exercises.filter((ex) =>
-        ex.name.toLowerCase().includes(searchTerm.toLowerCase())
-      ),
+      exercises: cat.exercises.filter((ex) => {
+        const lower = searchTerm.toLowerCase();
+        return (
+          ex.name.toLowerCase().includes(lower) ||
+          ex.tags.some((t) => t.toLowerCase().includes(lower))
+        );
+      }),
     }))
     .filter((cat) => cat.exercises.length > 0 || searchTerm === "");
 
@@ -119,9 +124,18 @@ export function ExerciseLibrary() {
                           <span className="bg-purple-100 text-purple-700 px-4 py-1 rounded-full font-semibold">
                             {exercise.difficulty}
                           </span>
-                          <span className="bg-orange-100 text-orange-700 px-4 py-1 rounded-full font-semibold">
-                            {exercise.bodyPart}
-                          </span>
+                          {exercise.tags.slice(0, 2).map((tag) => (
+                            <button
+                              key={tag}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                navigate(`/tag/${encodeURIComponent(tag)}`);
+                              }}
+                              className="bg-teal-100 text-teal-700 px-4 py-1 rounded-full font-semibold hover:bg-teal-200 transition-colors cursor-pointer"
+                            >
+                              {tag}
+                            </button>
+                          ))}
                         </div>
                       </div>
                       <button

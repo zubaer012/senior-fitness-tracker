@@ -16,6 +16,7 @@ export type RootStackParamList = {
   MainTabs: undefined;
   ExerciseDetail: {exerciseId: string};
   CategoryExercises: {categoryId: string; categoryName: string; color: string};
+  TagExercises: {tag: string};
 };
 
 export type TabParamList = {

@@ -9,6 +9,7 @@ import MyProgramScreen from '../screens/MyProgramScreen';
 import ExerciseLibraryScreen from '../screens/ExerciseLibraryScreen';
 import ExerciseDetailScreen from '../screens/ExerciseDetailScreen';
 import CategoryExercisesScreen from '../screens/CategoryExercisesScreen';
+import TagExercisesScreen from '../screens/TagExercisesScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 
 import type {RootStackParamList, TabParamList} from '../types';
@@ -103,6 +104,16 @@ export default function AppNavigator() {
           options={({route}) => ({
             title: route.params.categoryName,
             headerStyle: {backgroundColor: '#2563EB'},
+            headerTitleStyle: {color: '#FFFFFF', fontSize: 22},
+            headerTintColor: '#FFFFFF',
+          })}
+        />
+        <Stack.Screen
+          name="TagExercises"
+          component={TagExercisesScreen}
+          options={({route}) => ({
+            title: `#${route.params.tag}`,
+            headerStyle: {backgroundColor: '#0F766E'},
             headerTitleStyle: {color: '#FFFFFF', fontSize: 22},
             headerTintColor: '#FFFFFF',
           })}

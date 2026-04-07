@@ -1,13 +1,9 @@
 import React, {useState} from 'react';
-import {
-  ScrollView,
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-} from 'react-native';
+import {ScrollView, View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import type {RootStackParamList} from '../types';
+import {useNavigation} from '@react-navigation/native';
+import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Timer, Play, Pause, List, CheckCircle2, AlertTriangle} from 'lucide-react-native';
 import {getExerciseById} from '@shared/data/exercises';
 
@@ -15,6 +11,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'ExerciseDetail'>;
 
 export default function ExerciseDetailScreen({route}: Props) {
   const [isCompleted, setIsCompleted] = useState(false);
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const exercise = getExerciseById(route.params.exerciseId);
 
   if (!exercise) {
@@ -49,6 +46,15 @@ export default function ExerciseDetailScreen({route}: Props) {
               {exercise.bodyPart}
             </Text>
           </View>
+          {exercise.tags.map(tag => (
+            <TouchableOpacity
+              key={tag}
+              style={[styles.badge, styles.tealBadge]}
+              onPress={() => navigation.navigate('TagExercises', {tag})}
+              activeOpacity={0.7}>
+              <Text style={[styles.badgeText, {color: '#0F766E'}]}>{tag}</Text>
+            </TouchableOpacity>
+          ))}
         </View>
         <Text style={styles.description}>{exercise.description}</Text>
       </View>
@@ -192,6 +198,7 @@ const styles = StyleSheet.create({
   blueBadge: {backgroundColor: '#DBEAFE'},
   purpleBadge: {backgroundColor: '#EDE9FE'},
   orangeBadge: {backgroundColor: '#FFEDD5'},
+  tealBadge: {backgroundColor: '#CCFBF1'},
   badgeText: {
     fontSize: 16,
     fontWeight: '600',

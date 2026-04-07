@@ -66,9 +66,13 @@ export default function ExerciseLibraryScreen() {
   const filteredCategories = enrichedCategories
     .map(cat => ({
       ...cat,
-      exercises: cat.exercises.filter(ex =>
-        ex.name.toLowerCase().includes(searchTerm.toLowerCase()),
-      ),
+      exercises: cat.exercises.filter(ex => {
+        const lower = searchTerm.toLowerCase();
+        return (
+          ex.name.toLowerCase().includes(lower) ||
+          ex.tags.some(t => t.toLowerCase().includes(lower))
+        );
+      }),
     }))
     .filter(cat => cat.exercises.length > 0 || searchTerm === '');
 
@@ -125,7 +129,23 @@ export default function ExerciseLibraryScreen() {
                   })
                 }
                 activeOpacity={0.8}>
-                <Text style={styles.exerciseName}>{exercise.name}</Text>
+                <View style={styles.cardContent}>
+                  <Text style={styles.exerciseName}>{exercise.name}</Text>
+                  <View style={styles.tagRow}>
+                    {exercise.tags.slice(0, 2).map(tag => (
+                      <TouchableOpacity
+                        key={tag}
+                        style={styles.tagChip}
+                        onPress={e => {
+                          e.stopPropagation?.();
+                          navigation.navigate('TagExercises', {tag});
+                        }}
+                        activeOpacity={0.7}>
+                        <Text style={styles.tagChipText}>{tag}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
                 <View
                   style={[
                     styles.viewButton,
@@ -235,11 +255,31 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2,
   },
+  cardContent: {
+    flex: 1,
+    marginRight: 12,
+  },
   exerciseName: {
     fontSize: 20,
     fontWeight: 'bold',
     color: '#111827',
-    flex: 1,
+    marginBottom: 8,
+  },
+  tagRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  tagChip: {
+    backgroundColor: '#CCFBF1',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 20,
+  },
+  tagChipText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#0F766E',
   },
   viewButton: {
     paddingHorizontal: 16,

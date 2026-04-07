@@ -1,4 +1,4 @@
-import { useParams, Link, useLocation } from "react-router";
+import { useParams, Link, useLocation, useNavigate } from "react-router";
 import { ArrowLeft, Play, CheckCircle2, Clock, AlertCircle } from "lucide-react";
 import { useState } from "react";
 import { getExerciseById } from "@shared/data/exercises";
@@ -6,6 +6,7 @@ import { getExerciseById } from "@shared/data/exercises";
 export function ExerciseDetail() {
   const { id } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const [isCompleted, setIsCompleted] = useState(false);
 
   const exercise = id ? getExerciseById(id) : undefined;
@@ -48,6 +49,15 @@ export function ExerciseDetail() {
           <span className="bg-orange-100 text-orange-700 px-5 py-2 rounded-full text-xl font-semibold">
             {exercise.bodyPart}
           </span>
+          {exercise.tags.map((tag) => (
+            <button
+              key={tag}
+              onClick={() => navigate(`/tag/${encodeURIComponent(tag)}`)}
+              className="bg-teal-100 text-teal-700 px-5 py-2 rounded-full text-xl font-semibold hover:bg-teal-200 transition-colors cursor-pointer"
+            >
+              {tag}
+            </button>
+          ))}
         </div>
         <p className="text-2xl text-gray-700 mb-6">{exercise.description}</p>
       </div>

@@ -14,6 +14,7 @@ export interface ExerciseRecord {
   duration: string;
   difficulty: Difficulty;
   bodyPart: string;
+  tags: string[];
   description: string;
   steps: string[];
   benefits: string[];
@@ -43,6 +44,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '5 minutes',
     difficulty: 'Easy',
     bodyPart: 'Legs',
+    tags: ['Legs', 'Hips', 'Seated', 'Chair', 'Cardio'],
     description:
       'A gentle exercise to improve leg strength and circulation while seated safely in a chair.',
     steps: [
@@ -72,6 +74,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '3 minutes',
     difficulty: 'Easy',
     bodyPart: 'Arms',
+    tags: ['Arms', 'Shoulders', 'Seated', 'Chair', 'Warm-up'],
     description:
       'Gentle circular arm movements to warm up shoulder joints and improve upper body mobility.',
     steps: [
@@ -101,6 +104,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '4 minutes',
     difficulty: 'Easy',
     bodyPart: 'Ankles',
+    tags: ['Legs', 'Ankles', 'Seated', 'Chair', 'Flexibility'],
     description:
       'Gentle ankle circles to improve flexibility and reduce swelling in the lower legs.',
     steps: [
@@ -130,6 +134,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '4 minutes',
     difficulty: 'Easy',
     bodyPart: 'Core',
+    tags: ['Core', 'Back', 'Seated', 'Chair', 'Flexibility'],
     description:
       'A gentle rotational movement to improve spinal mobility and core flexibility.',
     steps: [
@@ -159,6 +164,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '5 minutes',
     difficulty: 'Easy',
     bodyPart: 'Legs',
+    tags: ['Legs', 'Quadriceps', 'Seated', 'Chair', 'Strength'],
     description:
       'Strengthens the quadriceps and hip flexors while keeping you safely seated.',
     steps: [
@@ -188,6 +194,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '2 minutes',
     difficulty: 'Easy',
     bodyPart: 'Wrists',
+    tags: ['Arms', 'Wrists', 'Seated', 'Chair', 'Flexibility'],
     description:
       'Small wrist rotations to maintain joint health and reduce stiffness in the hands and wrists.',
     steps: [
@@ -217,6 +224,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '3 minutes',
     difficulty: 'Easy',
     bodyPart: 'Neck',
+    tags: ['Neck', 'Shoulders', 'Seated', 'Chair', 'Flexibility'],
     description:
       'Slow side-to-side neck tilts to relieve tension and improve cervical mobility.',
     steps: [
@@ -247,6 +255,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '5 minutes',
     difficulty: 'Easy',
     bodyPart: 'Hips',
+    tags: ['Hips', 'Legs', 'Seated', 'Chair', 'Cardio'],
     description:
       'An exaggerated marching motion that targets hip flexors and promotes pelvic stability while seated.',
     steps: [
@@ -276,6 +285,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '3 minutes',
     difficulty: 'Easy',
     bodyPart: 'Core',
+    tags: ['Core', 'Obliques', 'Seated', 'Chair', 'Flexibility'],
     description:
       'Lateral bends that stretch the obliques and improve side-to-side spinal flexibility.',
     steps: [
@@ -305,6 +315,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '4 minutes',
     difficulty: 'Easy',
     bodyPart: 'Calves',
+    tags: ['Legs', 'Calves', 'Seated', 'Chair', 'Strength'],
     description:
       'Rise onto the balls of your feet while seated to strengthen calves and promote circulation.',
     steps: [
@@ -334,6 +345,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '5 minutes',
     difficulty: 'Easy',
     bodyPart: 'Full Body',
+    tags: ['Full Body', 'Seated', 'Chair', 'Relaxation', 'Warm-up'],
     description:
       'Deep diaphragmatic breathing combined with gentle arm movements to relax the body and mind.',
     steps: [
@@ -364,6 +376,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '3 minutes',
     difficulty: 'Easy',
     bodyPart: 'Shoulders',
+    tags: ['Shoulders', 'Arms', 'Seated', 'Chair', 'Flexibility'],
     description:
       'Alternate overhead arm reaches to improve shoulder mobility and upper body strength.',
     steps: [
@@ -395,6 +408,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '5 minutes',
     difficulty: 'Moderate',
     bodyPart: 'Full Body',
+    tags: ['Full Body', 'Legs', 'Standing', 'Balance', 'Fall Prevention'],
     description:
       'Stand on one foot at a time to challenge and improve overall balance and stability.',
     steps: [
@@ -424,6 +438,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '5 minutes',
     difficulty: 'Moderate',
     bodyPart: 'Legs',
+    tags: ['Legs', 'Feet', 'Standing', 'Balance', 'Coordination'],
     description:
       'Walk in a straight line placing heel directly in front of toe to challenge dynamic balance.',
     steps: [
@@ -453,6 +468,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '4 minutes',
     difficulty: 'Moderate',
     bodyPart: 'Legs',
+    tags: ['Legs', 'Hips', 'Standing', 'Balance', 'Fall Prevention'],
     description:
       'A classic balance exercise to strengthen stabilizing muscles and improve proprioception.',
     steps: [
@@ -482,6 +498,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '4 minutes',
     difficulty: 'Easy',
     bodyPart: 'Legs',
+    tags: ['Legs', 'Hips', 'Standing', 'Balance', 'Fall Prevention'],
     description:
       'Slow side-to-side weight shifts to practice controlled balance transitions.',
     steps: [
@@ -511,6 +528,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '5 minutes',
     difficulty: 'Moderate',
     bodyPart: 'Legs',
+    tags: ['Legs', 'Feet', 'Standing', 'Balance', 'Coordination'],
     description:
       'Walk forward along a straight line with feet together to challenge coordination and focus.',
     steps: [
@@ -540,6 +558,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '5 minutes',
     difficulty: 'Easy',
     bodyPart: 'Hips',
+    tags: ['Hips', 'Legs', 'Standing', 'Balance', 'Coordination'],
     description:
       'Lateral stepping to strengthen the hip abductors and improve side-to-side balance.',
     steps: [
@@ -569,6 +588,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '4 minutes',
     difficulty: 'Moderate',
     bodyPart: 'Legs',
+    tags: ['Legs', 'Quadriceps', 'Standing', 'Balance', 'Coordination'],
     description:
       'Walking backward in a safe space to activate different balance pathways and build stability.',
     steps: [
@@ -597,6 +617,7 @@ export const exercisesDB: ExerciseRecord[] = [
     name: 'Tandem Stance',
     duration: '3 minutes',
     difficulty: 'Moderate',
+    tags: ['Full Body', 'Legs', 'Standing', 'Balance', 'Fall Prevention'],
     bodyPart: 'Full Body',
     description:
       'Stand with one foot directly in front of the other to challenge the narrow base of support.',
@@ -629,6 +650,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '4 minutes',
     difficulty: 'Easy',
     bodyPart: 'Neck',
+    tags: ['Neck', 'Upper Back', 'Flexibility', 'Stretching', 'Posture'],
     description:
       'Gentle forward, backward, and side neck stretches to release tension and improve range of motion.',
     steps: [
@@ -658,6 +680,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '3 minutes',
     difficulty: 'Easy',
     bodyPart: 'Shoulders',
+    tags: ['Shoulders', 'Upper Back', 'Flexibility', 'Stretching', 'Warm-up'],
     description:
       'Circular shoulder movements to loosen the shoulder girdle and relieve upper body tension.',
     steps: [
@@ -687,6 +710,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '5 minutes',
     difficulty: 'Easy',
     bodyPart: 'Back',
+    tags: ['Back', 'Hamstrings', 'Seated', 'Flexibility', 'Stretching'],
     description:
       'A seated forward bend to gently stretch the lower back and hamstrings.',
     steps: [
@@ -716,6 +740,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '4 minutes',
     difficulty: 'Easy',
     bodyPart: 'Hips',
+    tags: ['Hips', 'Legs', 'Flexibility', 'Stretching', 'Posture'],
     description:
       'A seated stretch targeting the front of the hips, which often becomes tight from prolonged sitting.',
     steps: [
@@ -745,6 +770,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '4 minutes',
     difficulty: 'Easy',
     bodyPart: 'Legs',
+    tags: ['Legs', 'Hamstrings', 'Seated', 'Flexibility', 'Stretching'],
     description:
       'A seated stretch for the back of the thigh to improve leg flexibility and reduce knee discomfort.',
     steps: [
@@ -774,6 +800,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '3 minutes',
     difficulty: 'Easy',
     bodyPart: 'Calves',
+    tags: ['Legs', 'Calves', 'Standing', 'Flexibility', 'Stretching'],
     description:
       'A standing wall stretch for the calf muscles to prevent tightness and support ankle mobility.',
     steps: [
@@ -803,6 +830,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '3 minutes',
     difficulty: 'Easy',
     bodyPart: 'Chest',
+    tags: ['Chest', 'Shoulders', 'Seated', 'Flexibility', 'Posture'],
     description:
       'A seated stretch that opens the chest and counteracts the forward slump of daily activities.',
     steps: [
@@ -832,6 +860,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '4 minutes',
     difficulty: 'Moderate',
     bodyPart: 'Legs',
+    tags: ['Legs', 'Quadriceps', 'Standing', 'Flexibility', 'Stretching'],
     description:
       'Standing stretch for the front of the thigh to maintain knee health and walking ease.',
     steps: [
@@ -861,6 +890,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '3 minutes',
     difficulty: 'Easy',
     bodyPart: 'Neck',
+    tags: ['Neck', 'Shoulders', 'Flexibility', 'Stretching', 'Posture'],
     description:
       'A deeper lateral neck stretch using gentle hand pressure to release tight upper trapezius muscles.',
     steps: [
@@ -890,6 +920,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '3 minutes',
     difficulty: 'Easy',
     bodyPart: 'Back',
+    tags: ['Back', 'Upper Back', 'Seated', 'Flexibility', 'Posture'],
     description:
       'A seated thoracic stretch to relieve upper back stiffness and improve spinal extension.',
     steps: [
@@ -921,6 +952,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '5 minutes',
     difficulty: 'Moderate',
     bodyPart: 'Legs',
+    tags: ['Legs', 'Quadriceps', 'Seated', 'Strength', 'Chair'],
     description:
       'Strengthens the quadriceps by straightening the leg against gravity while safely seated.',
     steps: [
@@ -950,6 +982,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '5 minutes',
     difficulty: 'Moderate',
     bodyPart: 'Arms',
+    tags: ['Arms', 'Chest', 'Triceps', 'Standing', 'Strength'],
     description:
       'An upright version of the push-up using the wall to build chest, shoulder, and arm strength safely.',
     steps: [
@@ -979,6 +1012,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '5 minutes',
     difficulty: 'Moderate',
     bodyPart: 'Arms',
+    tags: ['Arms', 'Biceps', 'Strength', 'Weights', 'Seated'],
     description:
       'Classic bicep curls with light hand weights or a resistance band to build arm strength.',
     steps: [
@@ -1008,6 +1042,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '5 minutes',
     difficulty: 'Moderate',
     bodyPart: 'Back',
+    tags: ['Back', 'Shoulders', 'Seated', 'Strength', 'Resistance Band'],
     description:
       'Pulling a resistance band to strengthen the upper and mid-back muscles from a seated position.',
     steps: [
@@ -1037,6 +1072,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '5 minutes',
     difficulty: 'Moderate',
     bodyPart: 'Legs',
+    tags: ['Legs', 'Quadriceps', 'Glutes', 'Strength', 'Functional'],
     description:
       'The most functional lower body exercise — strengthens the legs and builds the ability to rise from a chair safely.',
     steps: [
@@ -1067,6 +1103,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '4 minutes',
     difficulty: 'Moderate',
     bodyPart: 'Arms',
+    tags: ['Arms', 'Triceps', 'Strength', 'Chair', 'Functional'],
     description:
       'Use the edge of a chair to strengthen the triceps (back of the arms) for better pushing ability.',
     steps: [
@@ -1096,6 +1133,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '5 minutes',
     difficulty: 'Moderate',
     bodyPart: 'Shoulders',
+    tags: ['Shoulders', 'Arms', 'Strength', 'Weights', 'Seated'],
     description:
       'Overhead pressing with light weights to strengthen shoulders and improve ability to reach high shelves.',
     steps: [
@@ -1125,6 +1163,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '4 minutes',
     difficulty: 'Moderate',
     bodyPart: 'Shoulders',
+    tags: ['Shoulders', 'Arms', 'Strength', 'Weights', 'Seated'],
     description:
       'Raising light weights to the sides to strengthen the outer shoulder muscles.',
     steps: [
@@ -1154,6 +1193,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '3 minutes',
     difficulty: 'Easy',
     bodyPart: 'Hips',
+    tags: ['Hips', 'Glutes', 'Strength', 'Isometric', 'Seated'],
     description:
       'Isometric glute contractions that can be done seated or standing to activate and strengthen hip muscles.',
     steps: [
@@ -1183,6 +1223,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '4 minutes',
     difficulty: 'Easy',
     bodyPart: 'Calves',
+    tags: ['Legs', 'Calves', 'Standing', 'Strength', 'Balance'],
     description:
       'Stand and rise onto the balls of the feet to strengthen calf muscles and improve balance.',
     steps: [
@@ -1212,6 +1253,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '5 minutes',
     difficulty: 'Moderate',
     bodyPart: 'Chest',
+    tags: ['Chest', 'Arms', 'Shoulders', 'Strength', 'Weights'],
     description:
       'A seated chest press with light weights to build pushing strength and upper body endurance.',
     steps: [
@@ -1241,6 +1283,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '4 minutes',
     difficulty: 'Easy',
     bodyPart: 'Back',
+    tags: ['Back', 'Core', 'Seated', 'Strength', 'Posture'],
     description:
       'Gentle seated back extensions to strengthen the lower back extensors and improve spinal stability.',
     steps: [
@@ -1270,6 +1313,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '5 minutes',
     difficulty: 'Moderate',
     bodyPart: 'Hips',
+    tags: ['Hips', 'Legs', 'Standing', 'Strength', 'Balance'],
     description:
       'Standing leg lifts to the side to strengthen the hip abductors and improve lateral stability.',
     steps: [
@@ -1299,6 +1343,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '4 minutes',
     difficulty: 'Moderate',
     bodyPart: 'Shoulders',
+    tags: ['Shoulders', 'Arms', 'Strength', 'Weights', 'Seated'],
     description:
       'Raise light weights forward to shoulder height to strengthen the front of the shoulders.',
     steps: [
@@ -1328,6 +1373,7 @@ export const exercisesDB: ExerciseRecord[] = [
     duration: '5 minutes',
     difficulty: 'Moderate',
     bodyPart: 'Back',
+    tags: ['Back', 'Shoulders', 'Seated', 'Strength', 'Resistance Band'],
     description:
       'A resistance band rowing exercise that strengthens the entire back and improves posture from a seated position.',
     steps: [
@@ -1369,4 +1415,12 @@ export function getExercisesByIds(ids: string[]): ExerciseRecord[] {
   return ids
     .map(id => exercisesDB.find(ex => ex.id === id))
     .filter((ex): ex is ExerciseRecord => ex !== undefined);
+}
+
+/** Get all exercises that include the given tag (case-insensitive). */
+export function getExercisesByTag(tag: string): ExerciseRecord[] {
+  const lower = tag.toLowerCase();
+  return exercisesDB.filter(ex =>
+    ex.tags.some(t => t.toLowerCase() === lower),
+  );
 }

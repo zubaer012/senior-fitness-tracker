@@ -57,6 +57,7 @@ const colorStyles = {
 };
 
 export default function CategoryExercisesScreen({route, navigation}: Props) {
+  const navigateToTag = (tag: string) => navigation.navigate('TagExercises', {tag});
   const {categoryId, categoryName, color} = route.params;
   const exercises = getExercisesByCategory(categoryId as CategoryId);
   const colors = colorStyles[color as keyof typeof colorStyles];
@@ -91,9 +92,15 @@ export default function CategoryExercisesScreen({route, navigation}: Props) {
               <View style={[styles.badge, styles.difficultyBadge]}>
                 <Text style={styles.difficultyText}>{exercise.difficulty}</Text>
               </View>
-              <View style={[styles.badge, styles.bodyPartBadge]}>
-                <Text style={styles.bodyPartText}>{exercise.bodyPart}</Text>
-              </View>
+              {exercise.tags.slice(0, 2).map(tag => (
+                <TouchableOpacity
+                  key={tag}
+                  style={[styles.badge, styles.tealBadge]}
+                  onPress={() => navigateToTag(tag)}
+                  activeOpacity={0.7}>
+                  <Text style={styles.tealText}>{tag}</Text>
+                </TouchableOpacity>
+              ))}
             </View>
           </View>
           <View
@@ -180,6 +187,14 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: '#C2410C',
+  },
+  tealBadge: {
+    backgroundColor: '#CCFBF1',
+  },
+  tealText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#0F766E',
   },
   viewButton: {
     paddingHorizontal: 16,
