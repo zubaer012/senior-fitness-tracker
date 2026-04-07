@@ -10,7 +10,7 @@ import {
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import type {RootStackParamList, Exercise} from '../types';
-import {Timer, CheckCircle2, Square, Dumbbell} from 'lucide-react-native';
+import {Timer, CheckCircle2, Square, Dumbbell, ChevronRight} from 'lucide-react-native';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 type NavProp = NativeStackNavigationProp<RootStackParamList>;
@@ -109,7 +109,12 @@ export default function MyProgramScreen() {
       </View>
 
       {/* Exercise List */}
-      <Text style={styles.sectionTitle}>Today's Exercises</Text>
+      <View style={styles.programHeader}>
+          <TouchableOpacity style={styles.playButton}>
+             <ChevronRight size={16} color="white" />
+          </TouchableOpacity>
+          <Text style={styles.sectionTitle}>Today's Exercises</Text>
+      </View>
       {exercisesState.map(exercise => (
         <TouchableOpacity
           key={exercise.id}
@@ -332,16 +337,29 @@ const styles = StyleSheet.create({
     color: '#1F2937',
   },
   encourageBoxComplete: {
-      backgroundColor: '#22C55E',
-      borderRadius: 20,
-      padding: 24,
-      marginTop: 8,
-      borderWidth: 3,
-      borderColor: '#16A34A',
-    },
-    encourageTextComplete: {
-      fontSize: 20,
-      fontWeight: '600',
-      color: '#FFF',
-    },
+    backgroundColor: '#22C55E',
+    borderRadius: 20,
+    padding: 24,
+    marginTop: 8,
+    borderWidth: 3,
+    borderColor: '#16A34A',
+  },
+  encourageTextComplete: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: '#FFF',
+  },
+  playButton: {
+      width: 36,
+      height: 36,
+      borderRadius: 50,
+      backgroundColor: '#007AFF',
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginBottom: 15,
+  },
+  programHeader: {
+    flexDirection: 'row',
+    gap: 8,
+  }
 });
