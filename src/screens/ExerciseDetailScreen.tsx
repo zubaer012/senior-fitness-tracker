@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React from 'react';
 import {ScrollView, View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import type {RootStackParamList} from '../types';
@@ -6,13 +6,15 @@ import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Timer, Play, Pause, List, CheckCircle2, AlertTriangle} from 'lucide-react-native';
 import {getExerciseById} from '@shared/data/exercises';
+import {useAuth} from '../context/AuthContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ExerciseDetail'>;
 
 export default function ExerciseDetailScreen({route}: Props) {
-  const [isCompleted, setIsCompleted] = useState(false);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const {addCompletion, checkTodayCompleted} = useAuth();
   const exercise = getExerciseById(route.params.exerciseId);
+  const isCompleted = checkTodayCompleted(route.params.exerciseId);
 
   if (!exercise) {
     return (
@@ -131,7 +133,13 @@ export default function ExerciseDetailScreen({route}: Props) {
       {/* Mark Complete */}
       <TouchableOpacity
         style={[styles.completeButton, isCompleted && styles.completedButton]}
-        onPress={() => setIsCompleted(!isCompleted)}
+        onPress={() => {
+          if (!isCompleted && exercise) {
+            const durationMinutes = parseInt(exercise.duration, 10) || 5;
+            addCompletion(route.params.exerciseId, durationMinutes);
+          }
+        }}
+        disabled={isCompleted}
         activeOpacity={0.8}>
         <View style={styles.completeButtonInner}>
           {isCompleted && (

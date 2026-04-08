@@ -1,17 +1,17 @@
 import { useParams, Link, useLocation, useNavigate } from "react-router";
 import { ArrowLeft, Play, CheckCircle2, Clock, AlertCircle } from "lucide-react";
-import { useState } from "react";
 import { getExerciseById } from "@shared/data/exercises";
+import { useAuth } from "@/app/context/AuthContext";
 
 export function ExerciseDetail() {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const [isCompleted, setIsCompleted] = useState(false);
+  const { addCompletion, isTodayCompleted, refreshCompletions } = useAuth();
 
   const exercise = id ? getExerciseById(id) : undefined;
+  const completed = id ? isTodayCompleted(id) : false;
 
-  // Navigate back to wherever the user came from (program or library)
   const backHref = location.state?.from ?? "/my-program";
   const backLabel = location.state?.fromLabel ?? "Back to Program";
 
@@ -21,6 +21,13 @@ export function ExerciseDetail() {
         <p className="text-2xl text-gray-700">Exercise not found.</p>
       </div>
     );
+  }
+
+  function handleMarkComplete() {
+    if (!id || completed) return;
+    const durationMinutes = parseInt(exercise!.duration) || 5;
+    addCompletion(id, durationMinutes);
+    refreshCompletions();
   }
 
   return (
@@ -129,17 +136,18 @@ export function ExerciseDetail() {
 
       {/* Mark as Complete */}
       <button
-        onClick={() => setIsCompleted(!isCompleted)}
+        onClick={handleMarkComplete}
+        disabled={completed}
         className={`w-full py-6 rounded-2xl text-2xl font-bold transition-all border-4 ${
-          isCompleted
-            ? "bg-green-500 text-white border-green-600"
-            : "bg-white text-gray-900 border-gray-300 hover:border-green-500"
+          completed
+            ? "bg-green-500 text-white border-green-600 cursor-default"
+            : "bg-white text-gray-900 border-gray-300 hover:border-green-500 hover:bg-green-50"
         }`}
       >
-        {isCompleted ? (
+        {completed ? (
           <span className="flex items-center justify-center gap-3">
             <CheckCircle2 className="w-10 h-10" />
-            Completed! Great Job! ✓
+            Completed Today! Great Job! ✓
           </span>
         ) : (
           "Mark as Complete"

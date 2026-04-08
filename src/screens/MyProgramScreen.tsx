@@ -10,20 +10,21 @@ import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import type {RootStackParamList} from '../types';
 import {Timer, CheckCircle2, Square, Dumbbell} from 'lucide-react-native';
-import {currentUser} from '@shared/data/user';
 import {getExercisesByIds} from '@shared/data/exercises';
+import {useAuth} from '../context/AuthContext';
 
 type NavProp = NativeStackNavigationProp<RootStackParamList>;
 
-// Load program exercises from local DB in the order defined on the user record.
-// The first two are pre-marked completed; the rest are pending.
-// In a real app, completion state would come from a user-progress Firestore document.
-const programExercises = getExercisesByIds(currentUser.programExerciseIds).map(
-  (ex, index) => ({...ex, completed: index < 2}),
-);
-
 export default function MyProgramScreen() {
   const navigation = useNavigation<NavProp>();
+  const {profile, checkTodayCompleted} = useAuth();
+
+  if (!profile) {return null;}
+
+  const programExercises = getExercisesByIds(profile.programExerciseIds).map(ex => ({
+    ...ex,
+    completed: checkTodayCompleted(ex.id),
+  }));
 
   const totalMinutes = programExercises.reduce(
     (acc, ex) => acc + parseInt(ex.duration, 10),
@@ -36,9 +37,7 @@ export default function MyProgramScreen() {
       {/* Program Header */}
       <View style={styles.headerCard}>
         <Text style={styles.headerTitle}>Your Daily Program</Text>
-        <Text style={styles.headerSubtitle}>
-          Personalized for you by {currentUser.prescribedBy}
-        </Text>
+        <Text style={styles.headerSubtitle}>{profile.programType}</Text>
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
             <Timer size={28} color="#BFDBFE" />
@@ -50,7 +49,7 @@ export default function MyProgramScreen() {
           <View style={styles.statItem}>
             <CheckCircle2 size={28} color="#BFDBFE" />
             <View>
-              <Text style={styles.statLabel}>Completed</Text>
+              <Text style={styles.statLabel}>Completed Today</Text>
               <Text style={styles.statValue}>
                 {completedCount}/{programExercises.length}
               </Text>
@@ -110,7 +109,9 @@ export default function MyProgramScreen() {
         <View style={styles.encourageRow}>
           <Dumbbell size={24} color="#92400E" />
           <Text style={styles.encourageText}>
-            Great progress! Keep up the excellent work!
+            {completedCount === programExercises.length && programExercises.length > 0
+              ? 'Amazing! All exercises done for today! 🎉'
+              : 'Keep it up! Every exercise counts toward your health!'}
           </Text>
         </View>
       </View>
@@ -147,7 +148,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   headerSubtitle: {
-    fontSize: 20,
+    fontSize: 18,
     color: '#BFDBFE',
     marginBottom: 20,
   },
@@ -251,8 +252,9 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   encourageText: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '600',
     color: '#1F2937',
+    flex: 1,
   },
 });
