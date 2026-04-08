@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router";
 import { Clock, ChevronRight, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/app/context/AuthContext";
@@ -18,6 +19,16 @@ export function MyProgram() {
     0
   );
   const completedCount = programExercises.filter(ex => ex.completed).length;
+
+  const handleToggle = (e, id) => {
+      // 1. STOP the click from reaching the <Link>
+      e.stopPropagation();
+
+      // 2. Update the state
+      setExercises(prev => prev.map(ex =>
+        ex.id === id ? { ...ex, completed: !ex.completed } : ex
+      ));
+    };
 
   return (
     <div className="p-8 max-w-4xl mx-auto">
@@ -65,11 +76,13 @@ export function MyProgram() {
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4 flex-1">
-                {exercise.completed ? (
-                  <CheckCircle2 className="w-12 h-12 text-green-500 flex-shrink-0" />
-                ) : (
-                  <div className="w-12 h-12 rounded-full border-4 border-gray-300 flex-shrink-0" />
-                )}
+                <input
+                    type="checkbox"
+                    checked={exercise.completed}
+                    onChange={(e) => handleToggle(e, exercise.id)}
+                    onClick={(e) => e.stopPropagation()} // Extra safety for some browsers
+                    className="w-12 h-12 accent-green-500 cursor-pointer flex-shrink-0"
+                />
                 <div className="flex-1">
                   <h4 className="text-2xl font-bold text-gray-900 mb-2">
                     {exercise.name}
