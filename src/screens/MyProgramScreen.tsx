@@ -1,25 +1,36 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ScrollView,
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
+  ActivityIndicator,
 } from 'react-native';
-import {useNavigation} from '@react-navigation/native';
-import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import type {RootStackParamList} from '../types';
-import {Timer, CheckCircle2, Square, Dumbbell} from 'lucide-react-native';
-import {currentUser} from '@shared/data/user';
-import {getExercisesByIds} from '@shared/data/exercises';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../types';
+import {
+  Timer,
+  CheckCircle2,
+  Square,
+  Dumbbell,
+  ChevronRight,
+} from 'lucide-react-native';
+import { currentUser } from '@shared/data/user';
+import { getExercisesByIds } from '@shared/data/exercises';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type NavProp = NativeStackNavigationProp<RootStackParamList>;
+
+// TEMPORARY STORAGE_KEY
+const STORAGE_KEY = '@my_daily_program';
 
 // Load program exercises from local DB in the order defined on the user record.
 // The first two are pre-marked completed; the rest are pending.
 // In a real app, completion state would come from a user-progress Firestore document.
 const programExercises = getExercisesByIds(currentUser.programExerciseIds).map(
-  (ex, index) => ({...ex, completed: index < 2}),
+  (ex, index) => ({ ...ex, completed: index < 2 }),
 );
 
 export default function MyProgramScreen() {
@@ -73,7 +84,8 @@ export default function MyProgramScreen() {
               exerciseId: exercise.id,
             })
           }
-          activeOpacity={0.8}>
+          activeOpacity={0.8}
+        >
           <View style={styles.exerciseRow}>
             {exercise.completed ? (
               <CheckCircle2 size={28} color="#22C55E" />
@@ -84,17 +96,17 @@ export default function MyProgramScreen() {
               <Text style={styles.exerciseName}>{exercise.name}</Text>
               <View style={styles.badgeRow}>
                 <View style={[styles.badge, styles.blueBadge]}>
-                  <Text style={[styles.badgeText, {color: '#1D4ED8'}]}>
+                  <Text style={[styles.badgeText, { color: '#1D4ED8' }]}>
                     {exercise.duration}
                   </Text>
                 </View>
                 <View style={[styles.badge, styles.purpleBadge]}>
-                  <Text style={[styles.badgeText, {color: '#6D28D9'}]}>
+                  <Text style={[styles.badgeText, { color: '#6D28D9' }]}>
                     {exercise.difficulty}
                   </Text>
                 </View>
                 <View style={[styles.badge, styles.orangeBadge]}>
-                  <Text style={[styles.badgeText, {color: '#C2410C'}]}>
+                  <Text style={[styles.badgeText, { color: '#C2410C' }]}>
                     {exercise.bodyPart}
                   </Text>
                 </View>
@@ -135,7 +147,7 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: '#1D4ED8',
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 4},
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.15,
     shadowRadius: 8,
     elevation: 4,
@@ -182,7 +194,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     borderWidth: 3,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 6,
     elevation: 2,
