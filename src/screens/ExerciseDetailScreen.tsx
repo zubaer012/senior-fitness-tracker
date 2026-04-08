@@ -12,7 +12,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'ExerciseDetail'>;
 
 export default function ExerciseDetailScreen({route}: Props) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const {addCompletion, checkTodayCompleted} = useAuth();
+  const {addCompletion, checkTodayCompleted, refreshCompletions} = useAuth();
   const exercise = getExerciseById(route.params.exerciseId);
   const isCompleted = checkTodayCompleted(route.params.exerciseId);
 
@@ -137,6 +137,7 @@ export default function ExerciseDetailScreen({route}: Props) {
           if (!isCompleted && exercise) {
             const durationMinutes = parseInt(exercise.duration, 10) || 5;
             addCompletion(route.params.exerciseId, durationMinutes);
+            refreshCompletions();
           }
         }}
         disabled={isCompleted}

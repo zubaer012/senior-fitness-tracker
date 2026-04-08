@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { Calendar, Play, TrendingUp, Award } from "lucide-react";
+import { Calendar, Play, TrendingUp, Trophy } from "lucide-react";
 import { useAuth } from "@/app/context/AuthContext";
 
 export function Home() {
@@ -58,7 +58,7 @@ export function Home() {
         >
           <div className="flex items-start gap-4">
             <div className="bg-green-500 rounded-2xl p-4">
-              <Award className="w-12 h-12 text-white" />
+              <Trophy className="w-12 h-12 text-white" />
             </div>
             <div>
               <h3 className="text-2xl font-bold text-gray-900 mb-2">

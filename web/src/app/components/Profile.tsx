@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { User, Calendar, Award, Target, Settings, LogOut, Edit3, Check, X } from "lucide-react";
+import { User, Calendar, Trophy, Flag, Settings, LogOut, Edit3, Check, X } from "lucide-react";
 import { useAuth } from "@/app/context/AuthContext";
 import { useNavigate } from "react-router";
 import { GOAL_OPTIONS } from "@shared/data/userDatabase";
@@ -73,7 +73,7 @@ export function Profile() {
       {/* Program Details */}
       <div className="bg-white rounded-3xl shadow-lg p-8 mb-8 border-4 border-gray-200">
         <h3 className="text-3xl font-bold text-gray-900 mb-6 flex items-center gap-3">
-          <Target className="w-10 h-10 text-blue-500" />
+          <Flag className="w-10 h-10 text-gray-600" />
           Your Program Details
         </h3>
         <div className="space-y-4">
@@ -95,7 +95,7 @@ export function Profile() {
       <div className="bg-white rounded-3xl shadow-lg p-8 mb-8 border-4 border-green-400">
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-            <Award className="w-10 h-10 text-green-500" />
+            <Trophy className="w-10 h-10 text-green-500" />
             Your Goals
           </h3>
           {!editing && (

@@ -3,32 +3,46 @@ import { Link } from "react-router";
 import { Clock, ChevronRight, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/app/context/AuthContext";
 import { getExercisesByIds } from "@shared/data/exercises";
+import type { ExerciseRecord } from "@shared/data/exercises";
+
+type ExerciseWithCompletion = ExerciseRecord & { completed: boolean };
 
 export function MyProgram() {
-  const { profile, isTodayCompleted } = useAuth();
+  const { profile, isTodayCompleted, addCompletion } = useAuth();
+  const [exercisesState, setExercisesState] = useState<ExerciseWithCompletion[]>([]);
+
+  useEffect(() => {
+    if (!profile) return;
+    setExercisesState(
+      getExercisesByIds(profile.programExerciseIds).map(ex => ({
+        ...ex,
+        completed: isTodayCompleted(ex.id),
+      }))
+    );
+  }, [profile]);
 
   if (!profile) return null;
 
-  const programExercises = getExercisesByIds(profile.programExerciseIds).map(ex => ({
-    ...ex,
-    completed: isTodayCompleted(ex.id),
-  }));
+  const handleToggle = (e: React.ChangeEvent<HTMLInputElement>, id: string) => {
+    e.stopPropagation();
+    setExercisesState(prev =>
+      prev.map(ex => {
+        if (ex.id !== id) return ex;
+        const nowCompleted = !ex.completed;
+        if (nowCompleted) {
+          const durationMinutes = parseInt(ex.duration, 10) || 0;
+          addCompletion(id, durationMinutes);
+        }
+        return { ...ex, completed: nowCompleted };
+      })
+    );
+  };
 
-  const totalMinutes = programExercises.reduce(
+  const totalMinutes = exercisesState.reduce(
     (acc, ex) => acc + parseInt(ex.duration),
     0
   );
-  const completedCount = programExercises.filter(ex => ex.completed).length;
-
-  const handleToggle = (e, id) => {
-      // 1. STOP the click from reaching the <Link>
-      e.stopPropagation();
-
-      // 2. Update the state
-      setExercises(prev => prev.map(ex =>
-        ex.id === id ? { ...ex, completed: !ex.completed } : ex
-      ));
-    };
+  const completedCount = exercisesState.filter(ex => ex.completed).length;
 
   return (
     <div className="p-8 max-w-4xl mx-auto">
@@ -51,7 +65,7 @@ export function MyProgram() {
             <div>
               <p className="text-xl opacity-90">Completed Today</p>
               <p className="text-3xl font-bold">
-                {completedCount}/{programExercises.length}
+                {completedCount}/{exercisesState.length}
               </p>
             </div>
           </div>
@@ -60,10 +74,15 @@ export function MyProgram() {
 
       {/* Exercise List */}
       <div className="space-y-4">
-        <h3 className="text-3xl font-bold text-gray-900 mb-6">
-          Today's Exercises
-        </h3>
-        {programExercises.map((exercise) => (
+        <div className="flex items-center gap-3 mb-6">
+          <button className="w-9 h-9 rounded-full bg-blue-500 flex items-center justify-center flex-shrink-0">
+            <ChevronRight className="w-4 h-4 text-white" />
+          </button>
+          <h3 className="text-3xl font-bold text-gray-900">
+            Today's Exercises
+          </h3>
+        </div>
+        {exercisesState.map((exercise) => (
           <Link
             key={exercise.id}
             to={`/exercise/${exercise.id}`}
@@ -77,11 +96,11 @@ export function MyProgram() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4 flex-1">
                 <input
-                    type="checkbox"
-                    checked={exercise.completed}
-                    onChange={(e) => handleToggle(e, exercise.id)}
-                    onClick={(e) => e.stopPropagation()} // Extra safety for some browsers
-                    className="w-12 h-12 accent-green-500 cursor-pointer flex-shrink-0"
+                  type="checkbox"
+                  checked={exercise.completed}
+                  onChange={(e) => handleToggle(e, exercise.id)}
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-12 h-12 accent-green-500 cursor-pointer flex-shrink-0"
                 />
                 <div className="flex-1">
                   <h4 className="text-2xl font-bold text-gray-900 mb-2">
@@ -107,17 +126,19 @@ export function MyProgram() {
       </div>
 
       {/* Encouragement Box */}
-      <div className="mt-8 bg-yellow-50 rounded-2xl p-8 border-4 border-yellow-300">
-        {completedCount === programExercises.length && programExercises.length > 0 ? (
-          <p className="text-2xl text-green-700 text-center font-semibold">
+      {completedCount === exercisesState.length && exercisesState.length > 0 ? (
+        <div className="mt-8 bg-green-500 rounded-2xl p-8 border-4 border-green-600">
+          <p className="text-2xl text-white text-center font-semibold">
             🎉 Amazing! You've completed all exercises for today!
           </p>
-        ) : (
+        </div>
+      ) : (
+        <div className="mt-8 bg-yellow-50 rounded-2xl p-8 border-4 border-yellow-300">
           <p className="text-2xl text-gray-800 text-center font-semibold">
             💪 Keep it up! Every exercise counts toward your health goals.
           </p>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
