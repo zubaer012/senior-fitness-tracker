@@ -10,23 +10,27 @@ import {useNavigation} from '@react-navigation/native';
 import type {BottomTabNavigationProp} from '@react-navigation/bottom-tabs';
 import type {TabParamList} from '../types';
 import {Calendar, Play, Trophy, TrendingUp} from 'lucide-react-native';
-import {currentUser} from '@shared/data/user';
+import {useAuth} from '../context/AuthContext';
 
 type HomeNavProp = BottomTabNavigationProp<TabParamList, 'Home'>;
 
 export default function HomeScreen() {
   const navigation = useNavigation<HomeNavProp>();
+  const {profile, getWeeklyStats} = useAuth();
+  const stats = getWeeklyStats();
+
+  if (!profile) {return null;}
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       {/* Welcome Card */}
       <View style={styles.welcomeCard}>
-        <Text style={styles.welcomeTitle}>Welcome back, {currentUser.firstName}!</Text>
+        <Text style={styles.welcomeTitle}>Welcome back, {profile.firstName}!</Text>
         <Text style={styles.welcomeSubtitle}>Ready to stay active today?</Text>
         <View style={styles.goalBox}>
           <View style={styles.goalTextContainer}>
             <Text style={styles.goalLabel}>Today's Goal</Text>
-            <Text style={styles.goalValue}>{currentUser.dailyGoalMinutes} minutes of exercise</Text>
+            <Text style={styles.goalValue}>{profile.dailyGoalMinutes} minutes of exercise</Text>
           </View>
           <Calendar size={40} color="#2563EB" />
         </View>
@@ -65,22 +69,27 @@ export default function HomeScreen() {
       <View style={styles.progressCard}>
         <View style={styles.progressHeader}>
           <TrendingUp size={32} color="#22C55E" />
-          <Text style={styles.progressTitle}>Your Progress</Text>
+          <Text style={styles.progressTitle}>Your Progress This Week</Text>
         </View>
         <View style={styles.statsRow}>
           <View style={[styles.statBox, styles.statGreen]}>
-            <Text style={[styles.statNumber, {color: '#16A34A'}]}>5</Text>
-            <Text style={styles.statLabel}>Days this week</Text>
+            <Text style={[styles.statNumber, {color: '#16A34A'}]}>{stats.daysActive}</Text>
+            <Text style={styles.statLabel}>Days active</Text>
           </View>
           <View style={[styles.statBox, styles.statBlue]}>
-            <Text style={[styles.statNumber, {color: '#2563EB'}]}>12</Text>
+            <Text style={[styles.statNumber, {color: '#2563EB'}]}>{stats.exercisesDone}</Text>
             <Text style={styles.statLabel}>Exercises done</Text>
           </View>
           <View style={[styles.statBox, styles.statPurple]}>
-            <Text style={[styles.statNumber, {color: '#7C3AED'}]}>95</Text>
+            <Text style={[styles.statNumber, {color: '#7C3AED'}]}>{stats.minutesTotal}</Text>
             <Text style={styles.statLabel}>Minutes total</Text>
           </View>
         </View>
+        {stats.exercisesDone === 0 && (
+          <Text style={styles.emptyStats}>
+            No exercises completed yet this week. Let's get started!
+          </Text>
+        )}
       </View>
     </ScrollView>
   );
@@ -206,9 +215,10 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   progressTitle: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: 'bold',
     color: '#111827',
+    flex: 1,
   },
   statsRow: {
     flexDirection: 'row',
@@ -239,8 +249,15 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   statLabel: {
-    fontSize: 14,
+    fontSize: 13,
     color: '#4B5563',
     textAlign: 'center',
+  },
+  emptyStats: {
+    fontSize: 16,
+    color: '#6B7280',
+    textAlign: 'center',
+    marginTop: 16,
+    lineHeight: 24,
   },
 });
