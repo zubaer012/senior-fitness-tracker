@@ -13,8 +13,15 @@ export interface Exercise {
 }
 
 export type RootStackParamList = {
+  // Auth screens
+  Login: undefined;
+  Signup: undefined;
+  Onboarding: undefined;
+  // Main app
   MainTabs: undefined;
-  ExerciseDetail: { exerciseId: string };
+  ExerciseDetail: {exerciseId: string};
+  CategoryExercises: {categoryId: string; categoryName: string; color: string};
+  TagExercises: {tag: string};
 };
 
 export type TabParamList = {

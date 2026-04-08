@@ -1,50 +1,44 @@
-import { useParams, Link } from "react-router";
+import { useParams, Link, useLocation, useNavigate } from "react-router";
 import { ArrowLeft, Play, CheckCircle2, Clock, AlertCircle } from "lucide-react";
-import { useState } from "react";
+import { getExerciseById } from "@shared/data/exercises";
+import { useAuth } from "@/app/context/AuthContext";
 
 export function ExerciseDetail() {
   const { id } = useParams();
-  const [isCompleted, setIsCompleted] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { addCompletion, isTodayCompleted, refreshCompletions } = useAuth();
 
-  // Mock exercise data
-  const exercise = {
-    id,
-    name: "Seated Marching",
-    duration: "5 minutes",
-    difficulty: "Easy",
-    bodyPart: "Legs",
-    description:
-      "A gentle exercise to improve leg strength and circulation while seated safely in a chair.",
-    steps: [
-      "Sit up straight in a sturdy chair",
-      "Keep your feet flat on the floor",
-      "Lift your right knee up as high as comfortable",
-      "Lower it back down slowly",
-      "Repeat with your left knee",
-      "Continue alternating for 5 minutes",
-    ],
-    benefits: [
-      "Improves leg strength",
-      "Increases circulation",
-      "Maintains mobility",
-      "Low impact and safe",
-    ],
-    tips: [
-      "Keep breathing normally throughout",
-      "Stop if you feel dizzy or uncomfortable",
-      "Hold onto the chair sides for balance if needed",
-    ],
-  };
+  const exercise = id ? getExerciseById(id) : undefined;
+  const completed = id ? isTodayCompleted(id) : false;
+
+  const backHref = location.state?.from ?? "/my-program";
+  const backLabel = location.state?.fromLabel ?? "Back to Program";
+
+  if (!exercise) {
+    return (
+      <div className="p-8 max-w-4xl mx-auto">
+        <p className="text-2xl text-gray-700">Exercise not found.</p>
+      </div>
+    );
+  }
+
+  function handleMarkComplete() {
+    if (!id || completed) return;
+    const durationMinutes = parseInt(exercise!.duration) || 5;
+    addCompletion(id, durationMinutes);
+    refreshCompletions();
+  }
 
   return (
     <div className="p-8 max-w-4xl mx-auto">
       {/* Back Button */}
       <Link
-        to="/my-program"
+        to={backHref}
         className="inline-flex items-center gap-3 text-2xl text-blue-600 font-semibold mb-8 hover:text-blue-800"
       >
         <ArrowLeft className="w-8 h-8" />
-        Back to Program
+        {backLabel}
       </Link>
 
       {/* Exercise Header */}
@@ -52,7 +46,7 @@ export function ExerciseDetail() {
         <h2 className="text-4xl font-bold text-gray-900 mb-4">
           {exercise.name}
         </h2>
-        <div className="flex gap-4 mb-6">
+        <div className="flex flex-wrap gap-4 mb-6">
           <span className="bg-blue-100 text-blue-700 px-5 py-2 rounded-full text-xl font-semibold">
             ⏱️ {exercise.duration}
           </span>
@@ -62,6 +56,15 @@ export function ExerciseDetail() {
           <span className="bg-orange-100 text-orange-700 px-5 py-2 rounded-full text-xl font-semibold">
             {exercise.bodyPart}
           </span>
+          {exercise.tags.map((tag) => (
+            <button
+              key={tag}
+              onClick={() => navigate(`/tag/${encodeURIComponent(tag)}`)}
+              className="bg-teal-100 text-teal-700 px-5 py-2 rounded-full text-xl font-semibold hover:bg-teal-200 transition-colors cursor-pointer"
+            >
+              {tag}
+            </button>
+          ))}
         </div>
         <p className="text-2xl text-gray-700 mb-6">{exercise.description}</p>
       </div>
@@ -133,17 +136,18 @@ export function ExerciseDetail() {
 
       {/* Mark as Complete */}
       <button
-        onClick={() => setIsCompleted(!isCompleted)}
+        onClick={handleMarkComplete}
+        disabled={completed}
         className={`w-full py-6 rounded-2xl text-2xl font-bold transition-all border-4 ${
-          isCompleted
-            ? "bg-green-500 text-white border-green-600"
-            : "bg-white text-gray-900 border-gray-300 hover:border-green-500"
+          completed
+            ? "bg-green-500 text-white border-green-600 cursor-default"
+            : "bg-white text-gray-900 border-gray-300 hover:border-green-500 hover:bg-green-50"
         }`}
       >
-        {isCompleted ? (
+        {completed ? (
           <span className="flex items-center justify-center gap-3">
             <CheckCircle2 className="w-10 h-10" />
-            Completed! Great Job! ✓
+            Completed Today! Great Job! ✓
           </span>
         ) : (
           "Mark as Complete"

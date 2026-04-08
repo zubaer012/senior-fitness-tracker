@@ -1,49 +1,30 @@
-import React, {useState} from 'react';
-import {
-  ScrollView,
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-} from 'react-native';
+import React from 'react';
+import {ScrollView, View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import type {RootStackParamList} from '../types';
+import {useNavigation} from '@react-navigation/native';
+import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Timer, Play, Pause, List, CheckCircle2, AlertTriangle} from 'lucide-react-native';
+import {getExerciseById} from '@shared/data/exercises';
+import {useAuth} from '../context/AuthContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ExerciseDetail'>;
 
-const exerciseData = {
-  id: 'default',
-  name: 'Seated Marching',
-  duration: '5 minutes',
-  difficulty: 'Easy',
-  bodyPart: 'Legs',
-  description:
-    'A gentle exercise to improve leg strength and circulation while seated safely in a chair.',
-  steps: [
-    'Sit up straight in a sturdy chair',
-    'Keep your feet flat on the floor',
-    'Lift your right knee up as high as comfortable',
-    'Lower it back down slowly',
-    'Repeat with your left knee',
-    'Continue alternating for 5 minutes',
-  ],
-  benefits: [
-    'Improves leg strength',
-    'Increases circulation',
-    'Maintains mobility',
-    'Low impact and safe',
-  ],
-  tips: [
-    'Keep breathing normally throughout',
-    'Stop if you feel dizzy or uncomfortable',
-    'Hold onto the chair sides for balance if needed',
-  ],
-};
-
 export default function ExerciseDetailScreen({route}: Props) {
-  const [isCompleted, setIsCompleted] = useState(false);
-  const exercise = {...exerciseData, id: route.params.exerciseId};
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const {addCompletion, checkTodayCompleted} = useAuth();
+  const exercise = getExerciseById(route.params.exerciseId);
+  const isCompleted = checkTodayCompleted(route.params.exerciseId);
+
+  if (!exercise) {
+    return (
+      <View style={styles.container}>
+        <Text style={{padding: 24, fontSize: 18, color: '#374151'}}>
+          Exercise not found.
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -67,6 +48,15 @@ export default function ExerciseDetailScreen({route}: Props) {
               {exercise.bodyPart}
             </Text>
           </View>
+          {exercise.tags.map(tag => (
+            <TouchableOpacity
+              key={tag}
+              style={[styles.badge, styles.tealBadge]}
+              onPress={() => navigation.navigate('TagExercises', {tag})}
+              activeOpacity={0.7}>
+              <Text style={[styles.badgeText, {color: '#0F766E'}]}>{tag}</Text>
+            </TouchableOpacity>
+          ))}
         </View>
         <Text style={styles.description}>{exercise.description}</Text>
       </View>
@@ -143,7 +133,13 @@ export default function ExerciseDetailScreen({route}: Props) {
       {/* Mark Complete */}
       <TouchableOpacity
         style={[styles.completeButton, isCompleted && styles.completedButton]}
-        onPress={() => setIsCompleted(!isCompleted)}
+        onPress={() => {
+          if (!isCompleted && exercise) {
+            const durationMinutes = parseInt(exercise.duration, 10) || 5;
+            addCompletion(route.params.exerciseId, durationMinutes);
+          }
+        }}
+        disabled={isCompleted}
         activeOpacity={0.8}>
         <View style={styles.completeButtonInner}>
           {isCompleted && (
@@ -210,6 +206,7 @@ const styles = StyleSheet.create({
   blueBadge: {backgroundColor: '#DBEAFE'},
   purpleBadge: {backgroundColor: '#EDE9FE'},
   orangeBadge: {backgroundColor: '#FFEDD5'},
+  tealBadge: {backgroundColor: '#CCFBF1'},
   badgeText: {
     fontSize: 16,
     fontWeight: '600',

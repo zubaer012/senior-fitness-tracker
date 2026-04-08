@@ -7,63 +7,79 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from 'react-native';
-import {useNavigation} from '@react-navigation/native';
-import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import type {RootStackParamList, Exercise} from '../types';
-import {Timer, CheckCircle2, Square, Dumbbell, ChevronRight} from 'lucide-react-native';
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList, Exercise } from '../types';
+import {
+  Timer,
+  CheckCircle2,
+  Square,
+  Dumbbell,
+  ChevronRight,
+} from 'lucide-react-native';
+import { getExercisesByIds } from '@shared/data/exercises';
+import { useAuth } from '../context/AuthContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type NavProp = NativeStackNavigationProp<RootStackParamList>;
 
-// TEMPORARY STORAGE_KEY
-const STORAGE_KEY = "@my_daily_program";
+const STORAGE_KEY = '@my_daily_program';
 
 export default function MyProgramScreen() {
   const navigation = useNavigation<NavProp>();
+  const { profile, checkTodayCompleted, addCompletion } = useAuth();
 
-  // Initialize state with an empty array and a loading tracker
   const [exercisesState, setExercisesState] = useState<Exercise[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load data on mount
+  // Load exercises on mount, once profile is available
   useEffect(() => {
+    if (!profile) return;
+
     const loadExercises = async () => {
       try {
         const saved = await AsyncStorage.getItem(STORAGE_KEY);
         if (saved) {
           setExercisesState(JSON.parse(saved));
         } else {
-          // Default data if nothing is saved yet
-          const defaultData: Exercise[] = [
-            { id: '1', name: 'Seated Marching', duration: '5 minutes', completed: false, difficulty: 'Easy', bodyPart: 'Legs' },
-            { id: '2', name: 'Arm Circles', duration: '3 minutes', completed: false, difficulty: 'Easy', bodyPart: 'Arms' },
-            { id: '3', name: 'Ankle Rotations', duration: '4 minutes', completed: false, difficulty: 'Easy', bodyPart: 'Ankles' },
-            { id: '4', name: 'Seated Knee Extensions', duration: '5 minutes', completed: false, difficulty: 'Moderate', bodyPart: 'Legs' },
-            { id: '5', name: 'Shoulder Rolls', duration: '3 minutes', completed: false, difficulty: 'Easy', bodyPart: 'Shoulders' },
-          ];
-          setExercisesState(defaultData);
+          // Build from profile's program with auth-tracked completion state
+          const exercises = getExercisesByIds(profile.programExerciseIds).map(
+            ex => ({
+              ...ex,
+              completed: checkTodayCompleted(ex.id),
+            }),
+          );
+          setExercisesState(exercises);
         }
       } catch (e) {
-        console.error("Failed to load exercises", e);
+        console.error('Failed to load exercises', e);
       } finally {
         setIsLoading(false);
       }
     };
     loadExercises();
-  }, []);
+  }, [profile]);
 
-  // Save data when state changes
+  // Persist to AsyncStorage whenever state changes
   useEffect(() => {
-      if (!isLoading) {
-        AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(exercisesState));
-      }
+    if (!isLoading) {
+      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(exercisesState));
+    }
   }, [exercisesState, isLoading]);
 
-  // Toggle handler
+  // Toggle completion — also records in auth context when marking complete
   const handleToggle = (id: string) => {
-    setExercisesState(prev => prev.map(ex =>
-      ex.id === id ? { ...ex, completed: !ex.completed } : ex
-    ));
+    setExercisesState(prev =>
+      prev.map(ex => {
+        if (ex.id !== id) return ex;
+        const nowCompleted = !ex.completed;
+        if (nowCompleted) {
+          const durationMinutes = parseInt(ex.duration, 10) || 0;
+          addCompletion(id, durationMinutes);
+        }
+        return { ...ex, completed: nowCompleted };
+      }),
+    );
   };
 
   const totalMinutes = exercisesState.reduce(
@@ -72,7 +88,7 @@ export default function MyProgramScreen() {
   );
   const completedCount = exercisesState.filter(ex => ex.completed).length;
 
-  if (isLoading) {
+  if (!profile || isLoading) {
     return (
       <View style={[styles.container, { justifyContent: 'center' }]}>
         <ActivityIndicator size="large" color="#2563EB" />
@@ -85,9 +101,7 @@ export default function MyProgramScreen() {
       {/* Program Header */}
       <View style={styles.headerCard}>
         <Text style={styles.headerTitle}>Your Daily Program</Text>
-        <Text style={styles.headerSubtitle}>
-          Personalized for you by Dr. Smith
-        </Text>
+        <Text style={styles.headerSubtitle}>{profile.programType}</Text>
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
             <Timer size={28} color="#BFDBFE" />
@@ -110,10 +124,10 @@ export default function MyProgramScreen() {
 
       {/* Exercise List */}
       <View style={styles.programHeader}>
-          <TouchableOpacity style={styles.playButton}>
-             <ChevronRight size={16} color="white" />
-          </TouchableOpacity>
-          <Text style={styles.sectionTitle}>Today's Exercises</Text>
+        <TouchableOpacity style={styles.playButton}>
+          <ChevronRight size={16} color="white" />
+        </TouchableOpacity>
+        <Text style={styles.sectionTitle}>Today's Exercises</Text>
       </View>
       {exercisesState.map(exercise => (
         <TouchableOpacity
@@ -127,7 +141,8 @@ export default function MyProgramScreen() {
               exerciseId: exercise.id,
             })
           }
-          activeOpacity={0.8}>
+          activeOpacity={0.8}
+        >
           <View style={styles.exerciseRow}>
             <TouchableOpacity
               onPress={() => handleToggle(exercise.id)}
@@ -141,22 +156,27 @@ export default function MyProgramScreen() {
             </TouchableOpacity>
 
             <View style={styles.exerciseInfo}>
-              <Text style={[styles.exerciseName, exercise.completed && styles.textCompleted]}>
+              <Text
+                style={[
+                  styles.exerciseName,
+                  exercise.completed && styles.textCompleted,
+                ]}
+              >
                 {exercise.name}
               </Text>
               <View style={styles.badgeRow}>
                 <View style={[styles.badge, styles.blueBadge]}>
-                  <Text style={[styles.badgeText, {color: '#1D4ED8'}]}>
+                  <Text style={[styles.badgeText, { color: '#1D4ED8' }]}>
                     {exercise.duration}
                   </Text>
                 </View>
                 <View style={[styles.badge, styles.purpleBadge]}>
-                  <Text style={[styles.badgeText, {color: '#6D28D9'}]}>
+                  <Text style={[styles.badgeText, { color: '#6D28D9' }]}>
                     {exercise.difficulty}
                   </Text>
                 </View>
                 <View style={[styles.badge, styles.orangeBadge]}>
-                  <Text style={[styles.badgeText, {color: '#C2410C'}]}>
+                  <Text style={[styles.badgeText, { color: '#C2410C' }]}>
                     {exercise.bodyPart}
                   </Text>
                 </View>
@@ -168,26 +188,25 @@ export default function MyProgramScreen() {
       ))}
 
       {/* Encouragement */}
-      {completedCount == 5 ? (
-          <View style={styles.encourageBoxComplete}>
-            <View style={styles.encourageRow}>
-                <Dumbbell size={24} color="#16A34A" />
-                <Text style={styles.encourageTextComplete}>
-                   Great job! You completed your daily program!
-                </Text>
-            </View>
+      {completedCount === exercisesState.length && exercisesState.length > 0 ? (
+        <View style={styles.encourageBoxComplete}>
+          <View style={styles.encourageRow}>
+            <Dumbbell size={24} color="#16A34A" />
+            <Text style={styles.encourageTextComplete}>
+              Great job! You completed your daily program!
+            </Text>
           </View>
+        </View>
       ) : (
         <View style={styles.encourageBox}>
-            <View style={styles.encourageRow}>
-                <Dumbbell size={24} color="#92400E" />
-                <Text style={styles.encourageText}>
-                   Great progress! Keep up the excellent work!
-                </Text>
-            </View>
+          <View style={styles.encourageRow}>
+            <Dumbbell size={24} color="#92400E" />
+            <Text style={styles.encourageText}>
+              Great progress! Keep up the excellent work!
+            </Text>
+          </View>
         </View>
       )}
-
     </ScrollView>
   );
 }
@@ -209,7 +228,7 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: '#1D4ED8',
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 4},
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.15,
     shadowRadius: 8,
     elevation: 4,
@@ -256,7 +275,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     borderWidth: 3,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 6,
     elevation: 2,
@@ -284,10 +303,10 @@ const styles = StyleSheet.create({
   },
   textCompleted: {
     textDecorationLine: 'line-through',
-    color: '#9CA3AF'
+    color: '#9CA3AF',
   },
   checkTouchTarget: {
-    padding: 4
+    padding: 4,
   },
   badgeRow: {
     flexDirection: 'row',
@@ -350,16 +369,16 @@ const styles = StyleSheet.create({
     color: '#FFF',
   },
   playButton: {
-      width: 36,
-      height: 36,
-      borderRadius: 50,
-      backgroundColor: '#007AFF',
-      justifyContent: 'center',
-      alignItems: 'center',
-      marginBottom: 15,
+    width: 36,
+    height: 36,
+    borderRadius: 50,
+    backgroundColor: '#007AFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 15,
   },
   programHeader: {
     flexDirection: 'row',
     gap: 8,
-  }
+  },
 });
