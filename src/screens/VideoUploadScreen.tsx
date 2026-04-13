@@ -15,7 +15,6 @@ import type { RootStackParamList } from '../types';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import { pick, isCancel } from '@react-native-documents/picker';
 import { Upload } from 'react-native-feather';
-import RNFS from 'react-native-fs';
 import Video from 'react-native-video';
 
 import {
@@ -132,7 +131,7 @@ export default function VideoUploadScreen() {
     return () => {
       const v = selectedVideoRef.current;
       if (!v) return;
-      if (!v.uri.startsWith('content://')) RNFS.unlink(v.uri).catch(() => {});
+      // temp file cleanup handled by the OS
     };
   }, []);
 
@@ -148,9 +147,7 @@ export default function VideoUploadScreen() {
           setFieldError('File exceeds the 10 GB limit.');
           return;
         }
-        if (selectedVideo && !selectedVideo.uri.startsWith('content://')) {
-          RNFS.unlink(selectedVideo.uri).catch(() => {});
-        }
+        // temp file cleanup handled by the OS
         setSelectedVideo({
           uri: asset.uri,
           name: asset.name ?? 'video.mp4',
@@ -221,7 +218,7 @@ export default function VideoUploadScreen() {
       });
       setUploadProgress(100);
 
-      if (!selectedVideo.uri.startsWith('content://')) RNFS.unlink(selectedVideo.uri).catch(() => {});
+      // temp file cleanup handled by the OS
 
       setTitle('');
       setDifficulty('');

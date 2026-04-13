@@ -13,10 +13,19 @@ const config = {
   // Let Metro watch the shared directory outside the project root
   watchFolders: [sharedDir],
   resolver: {
-    // Map @shared/* → <root>/shared/*
-    // e.g. import { currentUser } from '@shared/data/user'
     extraNodeModules: {
       '@shared': sharedDir,
+    },
+    resolveRequest: (context, moduleName, platform) => {
+      if (moduleName.startsWith('@shared/')) {
+        const relativePath = moduleName.slice('@shared/'.length);
+        return context.resolveRequest(
+          context,
+          path.join(sharedDir, relativePath),
+          platform,
+        );
+      }
+      return context.resolveRequest(context, moduleName, platform);
     },
   },
 };
