@@ -6,6 +6,8 @@ import { ExerciseDetail } from "./components/ExerciseDetail";
 import { CategoryExercises } from "./components/CategoryExercises";
 import { TagExercises } from "./components/TagExercises";
 import { Profile } from "./components/Profile";
+import { VideoLibrary } from "./components/VideoLibrary";
+import { VideoUpload } from "./components/VideoUpload";
 import { Layout } from "./components/Layout";
 import { Login } from "./components/auth/Login";
 import { Signup } from "./components/auth/Signup";
@@ -29,6 +31,8 @@ export const router = createBrowserRouter([
       { path: "exercise/:id", Component: ExerciseDetail },
       { path: "category/:id", Component: CategoryExercises },
       { path: "tag/:tag", Component: TagExercises },
+      { path: "video-library", Component: VideoLibrary },
+      { path: "video-upload", Component: VideoUpload },
       { path: "profile", Component: Profile },
     ],
   },

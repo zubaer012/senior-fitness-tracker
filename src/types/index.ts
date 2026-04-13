@@ -22,11 +22,13 @@ export type RootStackParamList = {
   ExerciseDetail: {exerciseId: string};
   CategoryExercises: {categoryId: string; categoryName: string; color: string};
   TagExercises: {tag: string};
+  VideoUpload: undefined;
 };
 
 export type TabParamList = {
   Home: undefined;
   MyProgram: undefined;
   ExerciseLibrary: undefined;
+  VideoLibrary: undefined;
   Profile: undefined;
 };

@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation } from "react-router";
-import { Home, BookOpen, Video, User } from "lucide-react";
+import { Home, BookOpen, Video, Clapperboard, User } from "lucide-react";
 
 export function Layout() {
   const location = useLocation();
@@ -8,6 +8,7 @@ export function Layout() {
     { path: "/", icon: Home, label: "Home" },
     { path: "/my-program", icon: BookOpen, label: "My Program" },
     { path: "/exercise-library", icon: Video, label: "Exercises" },
+    { path: "/video-library", icon: Clapperboard, label: "Video Library" },
     { path: "/profile", icon: User, label: "Profile" },
   ];
 
@@ -20,7 +21,7 @@ export function Layout() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto">
+      <main className="flex-1 overflow-y-scroll">
         <Outlet />
       </main>
 
