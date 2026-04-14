@@ -3,7 +3,7 @@ import {View, ActivityIndicator, StyleSheet} from 'react-native';
 import {NavigationContainer} from '@react-navigation/native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
-import {Home, Play, BookOpen, User} from 'lucide-react-native';
+import {Home, Play, BookOpen, Clapperboard, User} from 'lucide-react-native';
 
 import HomeScreen from '../screens/HomeScreen';
 import MyProgramScreen from '../screens/MyProgramScreen';
@@ -12,6 +12,8 @@ import ExerciseDetailScreen from '../screens/ExerciseDetailScreen';
 import CategoryExercisesScreen from '../screens/CategoryExercisesScreen';
 import TagExercisesScreen from '../screens/TagExercisesScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import VideoLibraryScreen from '../screens/VideoLibraryScreen';
+import VideoUploadScreen from '../screens/VideoUploadScreen';
 
 import LoginScreen from '../screens/auth/LoginScreen';
 import SignupScreen from '../screens/auth/SignupScreen';
@@ -27,6 +29,7 @@ const TAB_ICONS: Record<string, React.ElementType> = {
   Home: Home,
   MyProgram: Play,
   ExerciseLibrary: BookOpen,
+  VideoLibrary: Clapperboard,
   Profile: User,
 };
 
@@ -75,6 +78,11 @@ function MainTabs() {
         name="ExerciseLibrary"
         component={ExerciseLibraryScreen}
         options={{title: 'Exercise Library', tabBarLabel: 'Exercises'}}
+      />
+      <Tab.Screen
+        name="VideoLibrary"
+        component={VideoLibraryScreen}
+        options={{title: 'Video Library', tabBarLabel: 'Video Library'}}
       />
       <Tab.Screen
         name="Profile"
@@ -147,6 +155,17 @@ export default function AppNavigator() {
                 headerTitleStyle: {color: '#FFFFFF', fontSize: 22},
                 headerTintColor: '#FFFFFF',
               })}
+            />
+            <Stack.Screen
+              name="VideoUpload"
+              component={VideoUploadScreen}
+              options={{
+                headerShown: true,
+                title: 'Video Upload',
+                headerStyle: {backgroundColor: '#2563EB'},
+                headerTitleStyle: {color: '#FFFFFF', fontSize: 22},
+                headerTintColor: '#FFFFFF',
+              }}
             />
           </>
         )}

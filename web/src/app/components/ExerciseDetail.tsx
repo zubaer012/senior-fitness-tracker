@@ -1,13 +1,34 @@
 import { useParams, Link, useLocation, useNavigate } from "react-router";
-import { ArrowLeft, Play, CheckCircle2, Clock, AlertCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock, AlertCircle } from "lucide-react";
+import { useState, useEffect } from "react";
 import { getExerciseById } from "@shared/data/exercises";
 import { useAuth } from "@/app/context/AuthContext";
+import { fetchVideoUrl } from "@/shared/services/videoApi";
+
+// Maps exercise ID to backend video ID. Add entries here as videos are uploaded.
+const EXERCISE_VIDEO_MAP: Record<string, number> = {
+  "ce-1": 1, // Seated Marching
+};
 
 export function ExerciseDetail() {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
   const { addCompletion, isTodayCompleted, refreshCompletions } = useAuth();
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [videoLoading, setVideoLoading] = useState(false);
+  const [videoError, setVideoError] = useState(false);
+
+  useEffect(() => {
+    const videoId = id ? EXERCISE_VIDEO_MAP[id] : undefined;
+    if (!videoId) return;
+    setVideoLoading(true);
+    setVideoError(false);
+    fetchVideoUrl(videoId)
+      .then((res) => setVideoUrl(res.videoUrl))
+      .catch(() => setVideoError(true))
+      .finally(() => setVideoLoading(false));
+  }, [id]);
 
   const exercise = id ? getExerciseById(id) : undefined;
   const completed = id ? isTodayCompleted(id) : false;
@@ -70,22 +91,26 @@ export function ExerciseDetail() {
       </div>
 
       {/* Video Player Section */}
-      <div className="bg-white rounded-3xl shadow-lg p-8 mb-8 border-4 border-gray-200">
-        <h3 className="text-3xl font-bold text-gray-900 mb-6">Video Guide</h3>
-        <div className="bg-gray-900 rounded-2xl aspect-video flex items-center justify-center mb-6">
-          <button className="bg-blue-500 hover:bg-blue-600 rounded-full p-8 transition-colors">
-            <Play className="w-20 h-20 text-white" fill="white" />
-          </button>
+      {EXERCISE_VIDEO_MAP[id!] && (
+        <div className="bg-white rounded-3xl shadow-lg p-8 mb-8 border-4 border-gray-200">
+          <h3 className="text-3xl font-bold text-gray-900 mb-6">Video Guide</h3>
+          <div className="bg-gray-900 rounded-2xl aspect-video flex items-center justify-center overflow-hidden">
+            {videoLoading && (
+              <p className="text-white text-2xl">Loading video...</p>
+            )}
+            {videoError && (
+              <p className="text-red-400 text-2xl">Failed to load video.</p>
+            )}
+            {videoUrl && (
+              <video
+                src={videoUrl}
+                controls
+                className="w-full h-full rounded-2xl"
+              />
+            )}
+          </div>
         </div>
-        <div className="flex gap-4">
-          <button className="flex-1 bg-blue-500 hover:bg-blue-600 text-white px-8 py-5 rounded-2xl text-2xl font-bold transition-colors">
-            ▶️ Play Video
-          </button>
-          <button className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 px-8 py-5 rounded-2xl text-2xl font-bold transition-colors">
-            ⏸️ Pause
-          </button>
-        </div>
-      </div>
+      )}
 
       {/* Step-by-Step Instructions */}
       <div className="bg-white rounded-3xl shadow-lg p-8 mb-8 border-4 border-green-400">
