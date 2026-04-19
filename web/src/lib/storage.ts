@@ -140,3 +140,18 @@ export function isTodayCompleted(userId: string, exerciseId: string): boolean {
       new Date(c.completedAt).toDateString() === today,
   );
 }
+
+export function removeCompletion(userId: string, exerciseId: string): void {
+  const today = new Date().toDateString();
+  const all = load<ExerciseCompletion>(KEYS.COMPLETIONS);
+
+  const updated = all.filter(c => {
+    const isSameUser = c.userId === userId;
+    const isSameExercise = c.exerciseId === exerciseId;
+    const isToday = new Date(c.completedAt).toDateString() === today;
+
+    return !(isSameUser && isSameExercise && isToday);
+  });
+
+  save(KEYS.COMPLETIONS, updated);
+}
