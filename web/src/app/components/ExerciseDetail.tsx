@@ -14,7 +14,7 @@ export function ExerciseDetail() {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { addCompletion, isTodayCompleted, refreshCompletions } = useAuth();
+  const { addCompletion, removeCompletion, isTodayCompleted, refreshCompletions } = useAuth();
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [videoLoading, setVideoLoading] = useState(false);
   const [videoError, setVideoError] = useState(false);
@@ -44,12 +44,20 @@ export function ExerciseDetail() {
     );
   }
 
-  function handleMarkComplete() {
-    if (!id || completed) return;
-    const durationMinutes = parseInt(exercise!.duration) || 5;
-    addCompletion(id, durationMinutes);
-    refreshCompletions();
-  }
+    function handleMarkComplete() {
+      if (!id) return;
+
+      if (completed) {
+        // If it's already done, uncheck it
+        removeCompletion(id);
+      } else {
+        // If it's not done, check it off
+        const durationMinutes = parseInt(exercise!.duration) || 5;
+        addCompletion(id, durationMinutes);
+      }
+
+      refreshCompletions();
+    }
 
   return (
     <div className="p-8 max-w-4xl mx-auto">
@@ -162,7 +170,6 @@ export function ExerciseDetail() {
       {/* Mark as Complete */}
       <button
         onClick={handleMarkComplete}
-        disabled={completed}
         className={`w-full py-6 rounded-2xl text-2xl font-bold transition-all border-4 ${
           completed
             ? "bg-green-500 text-white border-green-600 cursor-default"
