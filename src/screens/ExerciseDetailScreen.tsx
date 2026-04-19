@@ -12,9 +12,12 @@ type Props = NativeStackScreenProps<RootStackParamList, 'ExerciseDetail'>;
 
 export default function ExerciseDetailScreen({route}: Props) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const {addCompletion, checkTodayCompleted, refreshCompletions} = useAuth();
-  const exercise = getExerciseById(route.params.exerciseId);
-  const isCompleted = checkTodayCompleted(route.params.exerciseId);
+
+  const {addCompletion, removeCompletion, checkTodayCompleted, refreshCompletions} = useAuth();
+
+  const exerciseId = route.params.exerciseId;
+  const exercise = getExerciseById(exerciseId);
+  const isCompleted = checkTodayCompleted(exerciseId);
 
   if (!exercise) {
     return (
@@ -25,6 +28,19 @@ export default function ExerciseDetailScreen({route}: Props) {
       </View>
     );
   }
+
+  const handleToggleComplete = () => {
+    if (!exerciseId) return;
+
+    if (isCompleted) {
+      removeCompletion(exerciseId);
+    } else {
+      const durationMinutes = parseInt(exercise.duration, 10) || 5;
+      addCompletion(exerciseId, durationMinutes);
+    }
+
+    refreshCompletions();
+  };
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -91,10 +107,10 @@ export default function ExerciseDetailScreen({route}: Props) {
 
       {/* Step-by-Step */}
       <View style={[styles.sectionCard, styles.greenBorder]}>
-        <View style={styles.sectionTitleRow}>
+        <div style={styles.sectionTitleRow}>
           <List size={22} color="#111827" />
           <Text style={styles.sectionTitleText}>Step-by-Step Instructions</Text>
-        </View>
+        </div>
         {exercise.steps.map((step, index) => (
           <View key={index} style={styles.stepRow}>
             <View style={styles.stepNumber}>
@@ -130,28 +146,21 @@ export default function ExerciseDetailScreen({route}: Props) {
         ))}
       </View>
 
-      {/* Mark Complete */}
+      {/* 3. Mark Complete / Undo Toggle Button */}
       <TouchableOpacity
         style={[styles.completeButton, isCompleted && styles.completedButton]}
-        onPress={() => {
-          if (!isCompleted && exercise) {
-            const durationMinutes = parseInt(exercise.duration, 10) || 5;
-            addCompletion(route.params.exerciseId, durationMinutes);
-            refreshCompletions();
-          }
-        }}
-        disabled={isCompleted}
-        activeOpacity={0.8}>
+        onPress={handleToggleComplete}
+        activeOpacity={0.7}>
         <View style={styles.completeButtonInner}>
           {isCompleted && (
-            <CheckCircle2 size={20} color="#FFFFFF" />
+            <CheckCircle2 size={24} color="#FFFFFF" />
           )}
           <Text
             style={[
               styles.completeButtonText,
               isCompleted && styles.completedButtonText,
             ]}>
-            {isCompleted ? 'Completed! Great Job!' : 'Mark as Complete'}
+            {isCompleted ? 'Completed! (Tap to Undo)' : 'Mark as Complete'}
           </Text>
         </View>
       </TouchableOpacity>

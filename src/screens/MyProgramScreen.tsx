@@ -13,7 +13,6 @@ import type { RootStackParamList, Exercise } from '../types';
 import {
   Timer,
   CheckCircle2,
-  Square,
   Dumbbell,
   ChevronRight,
 } from 'lucide-react-native';
@@ -27,12 +26,12 @@ const STORAGE_KEY = '@my_daily_program';
 
 export default function MyProgramScreen() {
   const navigation = useNavigation<NavProp>();
-  const { profile, checkTodayCompleted, addCompletion } = useAuth();
+  // Added removeCompletion from useAuth
+  const { profile, checkTodayCompleted, addCompletion, removeCompletion } = useAuth();
 
   const [exercisesState, setExercisesState] = useState<Exercise[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load exercises on mount, once profile is available
   useEffect(() => {
     if (!profile) return;
 
@@ -42,7 +41,6 @@ export default function MyProgramScreen() {
         if (saved) {
           setExercisesState(JSON.parse(saved));
         } else {
-          // Build from profile's program with auth-tracked completion state
           const exercises = getExercisesByIds(profile.programExerciseIds).map(
             ex => ({
               ...ex,
@@ -60,23 +58,27 @@ export default function MyProgramScreen() {
     loadExercises();
   }, [profile]);
 
-  // Persist to AsyncStorage whenever state changes
   useEffect(() => {
     if (!isLoading) {
       AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(exercisesState));
     }
   }, [exercisesState, isLoading]);
 
-  // Toggle completion — also records in auth context when marking complete
+  // Updated toggle logic to match the Web version's persistence
   const handleToggle = (id: string) => {
     setExercisesState(prev =>
       prev.map(ex => {
         if (ex.id !== id) return ex;
         const nowCompleted = !ex.completed;
+
         if (nowCompleted) {
           const durationMinutes = parseInt(ex.duration, 10) || 0;
           addCompletion(id, durationMinutes);
+        } else {
+          // Now handles unmarking completion persistently
+          removeCompletion(id);
         }
+
         return { ...ex, completed: nowCompleted };
       }),
     );
@@ -124,11 +126,12 @@ export default function MyProgramScreen() {
 
       {/* Exercise List */}
       <View style={styles.programHeader}>
-        <TouchableOpacity style={styles.playButton}>
+        <View style={styles.playButton}>
           <ChevronRight size={16} color="white" />
-        </TouchableOpacity>
+        </View>
         <Text style={styles.sectionTitle}>Today's Exercises</Text>
       </View>
+
       {exercisesState.map(exercise => (
         <TouchableOpacity
           key={exercise.id}
@@ -144,56 +147,46 @@ export default function MyProgramScreen() {
           activeOpacity={0.8}
         >
           <View style={styles.exerciseRow}>
+            {/* Custom Circular Checkbox similar to Web */}
             <TouchableOpacity
               onPress={() => handleToggle(exercise.id)}
-              style={styles.checkTouchTarget}
+              style={[
+                styles.customCheck,
+                exercise.completed ? styles.checkCircleActive : styles.checkCircleInactive
+              ]}
             >
-              {exercise.completed ? (
-                <CheckCircle2 size={32} color="#22C55E" />
-              ) : (
-                <Square size={32} color="#D1D5DB" />
+              {exercise.completed && (
+                <CheckCircle2 size={24} color="#FFFFFF" />
               )}
             </TouchableOpacity>
 
             <View style={styles.exerciseInfo}>
-              <Text
-                style={[
-                  styles.exerciseName,
-                  exercise.completed && styles.textCompleted,
-                ]}
-              >
+              <Text style={[styles.exerciseName, exercise.completed && styles.textCompleted]}>
                 {exercise.name}
               </Text>
               <View style={styles.badgeRow}>
                 <View style={[styles.badge, styles.blueBadge]}>
-                  <Text style={[styles.badgeText, { color: '#1D4ED8' }]}>
-                    {exercise.duration}
-                  </Text>
+                  <Text style={[styles.badgeText, { color: '#1D4ED8' }]}>{exercise.duration}</Text>
                 </View>
                 <View style={[styles.badge, styles.purpleBadge]}>
-                  <Text style={[styles.badgeText, { color: '#6D28D9' }]}>
-                    {exercise.difficulty}
-                  </Text>
+                  <Text style={[styles.badgeText, { color: '#6D28D9' }]}>{exercise.difficulty}</Text>
                 </View>
                 <View style={[styles.badge, styles.orangeBadge]}>
-                  <Text style={[styles.badgeText, { color: '#C2410C' }]}>
-                    {exercise.bodyPart}
-                  </Text>
+                  <Text style={[styles.badgeText, { color: '#C2410C' }]}>{exercise.bodyPart}</Text>
                 </View>
               </View>
             </View>
-            <Text style={styles.chevron}>›</Text>
+            <ChevronRight size={24} color="#9CA3AF" />
           </View>
         </TouchableOpacity>
       ))}
 
-      {/* Encouragement */}
+      {/* Encouragement matching Web logic */}
       {completedCount === exercisesState.length && exercisesState.length > 0 ? (
         <View style={styles.encourageBoxComplete}>
           <View style={styles.encourageRow}>
-            <Dumbbell size={24} color="#16A34A" />
             <Text style={styles.encourageTextComplete}>
-              Great job! You completed your daily program!
+              🎉 Amazing! You've completed all exercises for today!
             </Text>
           </View>
         </View>
@@ -202,7 +195,7 @@ export default function MyProgramScreen() {
           <View style={styles.encourageRow}>
             <Dumbbell size={24} color="#92400E" />
             <Text style={styles.encourageText}>
-              Great progress! Keep up the excellent work!
+              💪 Keep it up! Every exercise counts toward your health goals.
             </Text>
           </View>
         </View>
@@ -212,173 +205,59 @@ export default function MyProgramScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F3F4F6',
+  // ... (previous styles)
+  customCheck: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  content: {
-    padding: 20,
-    paddingBottom: 32,
+  checkCircleActive: {
+    backgroundColor: '#22C55E',
+    borderColor: '#16A34A',
   },
+  checkCircleInactive: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#D1D5DB',
+  },
+  // ... (rest of styles updated to match the bold web aesthetic)
+  container: { flex: 1, backgroundColor: '#F3F4F6' },
+  content: { padding: 20, paddingBottom: 32 },
   headerCard: {
     backgroundColor: '#2563EB',
     borderRadius: 24,
     padding: 24,
     marginBottom: 24,
-    borderWidth: 3,
+    borderWidth: 4,
     borderColor: '#1D4ED8',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    elevation: 4,
   },
-  headerTitle: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-    marginBottom: 8,
-  },
-  headerSubtitle: {
-    fontSize: 20,
-    color: '#BFDBFE',
-    marginBottom: 20,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    gap: 24,
-  },
-  statItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  statLabel: {
-    fontSize: 16,
-    color: '#BFDBFE',
-  },
-  statValue: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-  },
-  sectionTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#111827',
-    marginBottom: 16,
-  },
-  exerciseCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    padding: 20,
-    marginBottom: 12,
-    borderWidth: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
-  },
-  completedCard: {
-    borderColor: '#86EFAC',
-    backgroundColor: '#F0FDF4',
-  },
-  pendingCard: {
-    borderColor: '#E5E7EB',
-  },
-  exerciseRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  exerciseInfo: {
-    flex: 1,
-  },
-  exerciseName: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#111827',
-    marginBottom: 8,
-  },
-  textCompleted: {
-    textDecorationLine: 'line-through',
-    color: '#9CA3AF',
-  },
-  checkTouchTarget: {
-    padding: 4,
-  },
-  badgeRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  badge: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 20,
-  },
-  blueBadge: {
-    backgroundColor: '#DBEAFE',
-  },
-  purpleBadge: {
-    backgroundColor: '#EDE9FE',
-  },
-  orangeBadge: {
-    backgroundColor: '#FFEDD5',
-  },
-  badgeText: {
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  chevron: {
-    fontSize: 32,
-    color: '#9CA3AF',
-    fontWeight: '300',
-  },
-  encourageBox: {
-    backgroundColor: '#FEFCE8',
-    borderRadius: 20,
-    padding: 24,
-    marginTop: 8,
-    borderWidth: 3,
-    borderColor: '#FDE047',
-  },
-  encourageRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-  },
-  encourageText: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#1F2937',
-  },
-  encourageBoxComplete: {
-    backgroundColor: '#22C55E',
-    borderRadius: 20,
-    padding: 24,
-    marginTop: 8,
-    borderWidth: 3,
-    borderColor: '#16A34A',
-  },
-  encourageTextComplete: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#FFF',
-  },
-  playButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 50,
-    backgroundColor: '#007AFF',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 15,
-  },
-  programHeader: {
-    flexDirection: 'row',
-    gap: 8,
-  },
+  headerTitle: { fontSize: 28, fontWeight: 'bold', color: '#FFFFFF', marginBottom: 4 },
+  headerSubtitle: { fontSize: 20, color: '#BFDBFE', marginBottom: 20 },
+  statsRow: { flexDirection: 'row', gap: 24 },
+  statItem: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  statLabel: { fontSize: 16, color: '#BFDBFE' },
+  statValue: { fontSize: 22, fontWeight: 'bold', color: '#FFFFFF' },
+  programHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
+  playButton: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#2563EB', justifyContent: 'center', alignItems: 'center' },
+  sectionTitle: { fontSize: 24, fontWeight: 'bold', color: '#111827' },
+  exerciseCard: { backgroundColor: '#FFFFFF', borderRadius: 20, padding: 20, marginBottom: 12, borderWidth: 4 },
+  completedCard: { borderColor: '#86EFAC', backgroundColor: '#F0FDF4' },
+  pendingCard: { borderColor: '#E5E7EB' },
+  exerciseRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  exerciseInfo: { flex: 1 },
+  exerciseName: { fontSize: 20, fontWeight: 'bold', color: '#111827', marginBottom: 8 },
+  textCompleted: { color: '#9CA3AF' },
+  badgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  badge: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 20 },
+  blueBadge: { backgroundColor: '#DBEAFE' },
+  purpleBadge: { backgroundColor: '#EDE9FE' },
+  orangeBadge: { backgroundColor: '#FFEDD5' },
+  badgeText: { fontSize: 14, fontWeight: '700' },
+  encourageBox: { backgroundColor: '#FEFCE8', borderRadius: 20, padding: 24, marginTop: 8, borderWidth: 4, borderColor: '#FDE047' },
+  encourageBoxComplete: { backgroundColor: '#22C55E', borderRadius: 20, padding: 24, marginTop: 8, borderWidth: 4, borderColor: '#16A34A' },
+  encourageRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  encourageText: { fontSize: 18, fontWeight: '700', color: '#854D0E', textAlign: 'center' },
+  encourageTextComplete: { fontSize: 18, fontWeight: '700', color: '#FFFFFF', textAlign: 'center' },
 });
