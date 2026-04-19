@@ -11,6 +11,7 @@ import {
   saveProfile as storageSaveProfile,
   updateProfile as storageUpdateProfile,
   addCompletion as storageAddCompletion,
+  removeCompletion as storageRemoveCompletion,
   getCompletions,
   isTodayCompleted,
 } from '@/lib/storage';
@@ -25,6 +26,7 @@ interface AuthContextType {
   saveProfile: (profile: UserProfile) => void;
   updateProfile: (updates: Partial<UserProfile>) => void;
   addCompletion: (exerciseId: string, durationMinutes: number) => void;
+  removeCompletion: (exerciseId: string) => void;
   isTodayCompleted: (exerciseId: string) => boolean;
   getWeeklyStats: () => { daysActive: number; exercisesDone: number; minutesTotal: number };
   completions: ExerciseCompletion[];
@@ -101,6 +103,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setCompletions(prev => [...prev, c]);
   }
 
+  function removeCompletion(exerciseId: string) {
+    if (!account) return;
+
+    storageRemoveCompletion(account.id, exerciseId);
+
+    const today = new Date().toDateString();
+    setCompletions(prev => prev.filter(c =>
+      !(c.exerciseId === exerciseId && new Date(c.completedAt).toDateString() === today)
+    ));
+  }
+
   function checkTodayCompleted(exerciseId: string): boolean {
     if (!account) return false;
     return isTodayCompleted(account.id, exerciseId);
@@ -126,6 +139,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         saveProfile,
         updateProfile,
         addCompletion,
+        removeCompletion,
         isTodayCompleted: checkTodayCompleted,
         getWeeklyStats,
         completions,

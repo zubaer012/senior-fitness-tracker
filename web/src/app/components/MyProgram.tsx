@@ -8,7 +8,7 @@ import type { ExerciseRecord } from "@shared/data/exercises";
 type ExerciseWithCompletion = ExerciseRecord & { completed: boolean };
 
 export function MyProgram() {
-  const { profile, isTodayCompleted, addCompletion } = useAuth();
+  const { profile, isTodayCompleted, addCompletion, removeCompletion } = useAuth();
   const [exercisesState, setExercisesState] = useState<ExerciseWithCompletion[]>([]);
 
   useEffect(() => {
@@ -32,6 +32,8 @@ export function MyProgram() {
         if (nowCompleted) {
           const durationMinutes = parseInt(ex.duration, 10) || 0;
           addCompletion(id, durationMinutes);
+        } else {
+            removeCompletion(id);
         }
         return { ...ex, completed: nowCompleted };
       })
@@ -95,13 +97,23 @@ export function MyProgram() {
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4 flex-1">
-                <input
-                  type="checkbox"
-                  checked={exercise.completed}
-                  onChange={(e) => handleToggle(e, exercise.id)}
-                  onClick={(e) => e.stopPropagation()}
-                  className="w-12 h-12 accent-green-500 cursor-pointer flex-shrink-0"
-                />
+                <div
+                  onClick={(e) => {
+                    e.preventDefault(); // Stop Link navigation
+                    handleToggle(e as any, exercise.id);
+                  }}
+                  className={`
+                    w-12 h-12 rounded-full border-4 flex items-center justify-center transition-all cursor-pointer flex-shrink-0
+                    ${exercise.completed
+                      ? "bg-green-500 border-green-600 shadow-inner"
+                      : "bg-white border-gray-300 hover:border-blue-400"
+                    }
+                  `}
+                >
+                  {exercise.completed && (
+                    <CheckCircle2 className="w-10 h-10 text-white animate-in zoom-in duration-200" />
+                  )}
+                </div>
                 <div className="flex-1">
                   <h4 className="text-2xl font-bold text-gray-900 mb-2">
                     {exercise.name}
