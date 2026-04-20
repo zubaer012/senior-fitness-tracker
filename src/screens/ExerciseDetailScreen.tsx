@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useEffect, useRef} from 'react';
 import {
   ScrollView,
   View,
@@ -36,6 +36,21 @@ export default function ExerciseDetailScreen({route}: Props) {
 
   const [sets, setSets] = useState<SetRow[]>([{reps: 10, weight: 0, done: false}]);
   const [weightPickerSet, setWeightPickerSet] = useState<number | null>(null);
+  const [exerciseStarted, setExerciseStarted] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (!exerciseStarted) return;
+    intervalRef.current = setInterval(() => setElapsedSeconds(s => s + 1), 1000);
+    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
+  }, [exerciseStarted]);
+
+  function formatTime(s: number): string {
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+  }
 
   if (!exercise) {
     return (
@@ -72,7 +87,8 @@ export default function ExerciseDetailScreen({route}: Props) {
 
   async function handleLogWorkout() {
     if (!canLog) {return;}
-    const durationMinutes = parseInt(exercise.duration, 10) || 5;
+    if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null; }
+    const durationMinutes = Math.max(1, Math.round(elapsedSeconds / 60));
     const setsPayload = completedSets.map((s, i) => ({
       setNumber: i + 1,
       reps: s.reps,
@@ -85,6 +101,9 @@ export default function ExerciseDetailScreen({route}: Props) {
   async function handleUndo() {
     await removeCompletion(exerciseId);
     refreshCompletions();
+    if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null; }
+    setExerciseStarted(false);
+    setElapsedSeconds(0);
     setSets([{reps: 10, weight: 0, done: false}]);
   }
 
@@ -151,10 +170,21 @@ export default function ExerciseDetailScreen({route}: Props) {
             <Text style={styles.undoText}>Remove today's log</Text>
           </TouchableOpacity>
         </View>
+      ) : !exerciseStarted ? (
+        <TouchableOpacity
+          style={styles.startCard}
+          onPress={() => setExerciseStarted(true)}
+          activeOpacity={0.85}>
+          <Play size={28} color="#FFFFFF" />
+          <Text style={styles.startCardText}>Start Exercise</Text>
+        </TouchableOpacity>
       ) : (
         <View style={styles.setLoggerCard}>
-          <Text style={styles.sectionTitle}>Log Your Sets</Text>
-
+          {/* Timer */}
+          <View style={styles.timerRow}>
+            <View style={styles.recordingDot} />
+            <Text style={styles.timerText}>{formatTime(elapsedSeconds)}</Text>
+          </View>
           {/* Column headers */}
           <View style={styles.setHeaderRow}>
             <Text style={[styles.setHeaderText, {width: 32}]}>SET</Text>
@@ -417,6 +447,17 @@ const styles = StyleSheet.create({
   },
   tipRow: {flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginBottom: 12},
   tipText: {fontSize: 18, color: '#1F2937', flex: 1, lineHeight: 28},
+  // Start button
+  startCard: {
+    backgroundColor: '#2563EB', borderRadius: 24, padding: 28, marginBottom: 16,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12,
+    shadowColor: '#2563EB', shadowOffset: {width: 0, height: 4}, shadowOpacity: 0.35, shadowRadius: 12, elevation: 6,
+  },
+  startCardText: {fontSize: 22, fontWeight: '700', color: '#FFFFFF'},
+  // Timer
+  timerRow: {alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10, marginBottom: 20},
+  recordingDot: {width: 10, height: 10, borderRadius: 5, backgroundColor: '#EF4444'},
+  timerText: {fontSize: 44, fontWeight: '700', color: '#111827', fontVariant: ['tabular-nums']},
   // Weight picker
   weightPickerBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',

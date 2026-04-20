@@ -1,6 +1,6 @@
 import { useParams, Link, useLocation, useNavigate } from "react-router";
 import { ArrowLeft, CheckCircle2, Clock, AlertCircle, Plus, Minus, X, ChevronDown } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getExerciseById } from "@shared/data/exercises";
 import { useAuth } from "@/app/context/AuthContext";
 import { fetchVideoUrl } from "@/shared/services/videoApi";
@@ -27,6 +27,21 @@ export function ExerciseDetail() {
   const [videoError, setVideoError] = useState(false);
   const [sets, setSets] = useState<SetRow[]>([{ reps: 10, weight: 0, done: false }]);
   const [weightPickerIndex, setWeightPickerIndex] = useState<number | null>(null);
+  const [exerciseStarted, setExerciseStarted] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (!exerciseStarted) return;
+    intervalRef.current = setInterval(() => setElapsedSeconds(s => s + 1), 1000);
+    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
+  }, [exerciseStarted]);
+
+  function formatTime(s: number): string {
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+  }
 
   useEffect(() => {
     const videoId = id ? EXERCISE_VIDEO_MAP[id] : undefined;
@@ -79,7 +94,8 @@ export function ExerciseDetail() {
 
   async function handleLogWorkout() {
     if (!id || !canLog) return;
-    const durationMinutes = parseInt(exercise!.duration) || 5;
+    if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null; }
+    const durationMinutes = Math.max(1, Math.round(elapsedSeconds / 60));
     const setsPayload = completedSets.map((s, i) => ({
       setNumber: i + 1,
       reps: s.reps,
@@ -93,6 +109,9 @@ export function ExerciseDetail() {
     if (!id) return;
     await removeCompletion(id);
     await refreshCompletions();
+    if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null; }
+    setExerciseStarted(false);
+    setElapsedSeconds(0);
     setSets([{ reps: 10, weight: 0, done: false }]);
   }
 
@@ -148,9 +167,21 @@ export function ExerciseDetail() {
             Remove today's log
           </button>
         </div>
+      ) : !exerciseStarted ? (
+        <button
+          onClick={() => setExerciseStarted(true)}
+          className="w-full mb-8 bg-blue-600 hover:bg-blue-700 text-white rounded-3xl p-8 flex items-center justify-center gap-4 text-3xl font-bold shadow-lg transition-all active:scale-95"
+        >
+          <svg className="w-10 h-10 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          Start Exercise
+        </button>
       ) : (
         <div className="bg-white rounded-3xl shadow-lg p-8 border-4 border-blue-200 mb-8">
-          <h3 className="text-3xl font-bold text-gray-900 mb-6">Log Your Sets</h3>
+          {/* Timer */}
+          <div className="flex items-center justify-center gap-3 mb-6">
+            <span className="w-3 h-3 rounded-full bg-red-500 animate-pulse" />
+            <span className="text-5xl font-bold text-gray-900 tabular-nums tracking-tight">{formatTime(elapsedSeconds)}</span>
+          </div>
 
           {/* Overlay to close weight picker */}
           {weightPickerIndex !== null && (
