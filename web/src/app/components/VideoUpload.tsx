@@ -91,16 +91,6 @@ function Select({
   );
 }
 
-function CheckboxField({ checked, onToggle, label }: { checked: boolean; onToggle: () => void; label: string }) {
-  return (
-    <button type="button" className="flex items-center gap-2.5 cursor-pointer" onClick={onToggle}>
-      <div className={`w-[18px] h-[18px] rounded-sm border-[1.5px] flex items-center justify-center flex-shrink-0 ${checked ? 'bg-green-600 border-green-600' : 'border-gray-300'}`}>
-        {checked && <span className="text-white text-xs font-bold leading-none">✓</span>}
-      </div>
-      <span className="text-sm font-medium text-gray-900">{label}</span>
-    </button>
-  );
-}
 
 export function VideoUpload() {
   const navigate = useNavigate();
@@ -113,15 +103,12 @@ export function VideoUpload() {
   const [targetMusculatureOpen, setTargetMusculatureOpen] = useState(false);
   const [bodySegment, setBodySegment] = useState<BodySegment | ''>('');
   const [bodySegmentOpen, setBodySegmentOpen] = useState(false);
-  const [hasCorrectiveExercise, setHasCorrectiveExercise] = useState(false);
   const [correctiveExercise, setCorrectiveExercise] = useState<CorrectiveExercise | ''>('');
   const [correctiveExerciseOpen, setCorrectiveExerciseOpen] = useState(false);
   const [equipment, setEquipment] = useState<Equipment | ''>('');
   const [equipmentOpen, setEquipmentOpen] = useState(false);
-  const [hasWarmupExercise, setHasWarmupExercise] = useState(false);
   const [warmupExercise, setWarmupExercise] = useState<WarmupExercise | ''>('');
   const [warmupExerciseOpen, setWarmupExerciseOpen] = useState(false);
-  const [hasCooldownExercise, setHasCooldownExercise] = useState(false);
   const [cooldownExercise, setCooldownExercise] = useState<CooldownExercise | ''>('');
   const [cooldownExerciseOpen, setCooldownExerciseOpen] = useState(false);
   const [selectedVideo, setSelectedVideo] = useState<SelectedVideo | null>(null);
@@ -183,10 +170,18 @@ export function VideoUpload() {
       await uploadToFirebase(thumbnailUploadUrl, thumbnailBlob, 'image/jpeg');
       setUploadProgress(90);
       await saveVideoMetadata({
-        title: title.trim(), difficulty: difficulty as Difficulty, movementPattern: movementPattern as MovementPattern,
-        targetMusculature, bodySegment: bodySegment as BodySegment, equipment: equipment as Equipment,
-        correctiveExercise: correctiveExercise || undefined, warmupExercise: warmupExercise || undefined,
-        cooldownExercise: cooldownExercise || undefined, videoKey, thumbnailKey, durationSeconds,
+        title: title.trim(),
+        difficulty: difficulty || undefined,
+        movementPattern: movementPattern || undefined,
+        targetMusculature: targetMusculature.length > 0 ? targetMusculature : undefined,
+        bodySegment: bodySegment || undefined,
+        equipment: equipment || undefined,
+        correctiveExercise: correctiveExercise || undefined,
+        warmupExercise: warmupExercise || undefined,
+        cooldownExercise: cooldownExercise || undefined,
+        videoKey,
+        thumbnailKey,
+        durationSeconds,
       });
       setUploadProgress(100);
       URL.revokeObjectURL(selectedVideo.uri);
@@ -201,13 +196,10 @@ export function VideoUpload() {
       setBodySegmentOpen(false);
       setEquipment('');
       setEquipmentOpen(false);
-      setHasCorrectiveExercise(false);
       setCorrectiveExercise('');
       setCorrectiveExerciseOpen(false);
-      setHasWarmupExercise(false);
       setWarmupExercise('');
       setWarmupExerciseOpen(false);
-      setHasCooldownExercise(false);
       setCooldownExercise('');
       setCooldownExerciseOpen(false);
       setSelectedVideo(null);
@@ -223,8 +215,7 @@ export function VideoUpload() {
   };
 
   const isSubmitEnabled =
-    !!title.trim() && !!difficulty && !!movementPattern && targetMusculature.length > 0 &&
-    !!bodySegment && !!equipment && !!selectedVideo && !!thumbnailBlob && !!durationSeconds && !isUploading;
+    !!title.trim() && !!selectedVideo && !!thumbnailBlob && !!durationSeconds && !isUploading;
 
   return (
     <>
@@ -317,32 +308,23 @@ export function VideoUpload() {
 
           {/* Corrective Exercises */}
           <div className="flex flex-col gap-2">
-            <CheckboxField checked={hasCorrectiveExercise} label="Corrective Exercises / Rehabilitation"
-              onToggle={() => { if (hasCorrectiveExercise) { setCorrectiveExercise(''); setCorrectiveExerciseOpen(false); } setHasCorrectiveExercise(o => !o); }} />
-            {hasCorrectiveExercise && (
-              <Select value={correctiveExercise} placeholder="Select corrective exercise" open={correctiveExerciseOpen} setOpen={setCorrectiveExerciseOpen}
-                options={CORRECTIVE_EXERCISES} onChange={v => setCorrectiveExercise(v as CorrectiveExercise)} />
-            )}
+            <label className="text-sm font-medium text-gray-900">Corrective Exercises / Rehabilitation</label>
+            <Select value={correctiveExercise} placeholder="Select corrective exercise" open={correctiveExerciseOpen} setOpen={setCorrectiveExerciseOpen}
+              options={CORRECTIVE_EXERCISES} onChange={v => setCorrectiveExercise(v as CorrectiveExercise)} />
           </div>
 
           {/* Warmup Exercises */}
           <div className="flex flex-col gap-2">
-            <CheckboxField checked={hasWarmupExercise} label="Warmup Exercises"
-              onToggle={() => { if (hasWarmupExercise) { setWarmupExercise(''); setWarmupExerciseOpen(false); } setHasWarmupExercise(o => !o); }} />
-            {hasWarmupExercise && (
-              <Select value={warmupExercise} placeholder="Select warmup exercise" open={warmupExerciseOpen} setOpen={setWarmupExerciseOpen}
-                options={WARMUP_EXERCISES} onChange={v => setWarmupExercise(v as WarmupExercise)} />
-            )}
+            <label className="text-sm font-medium text-gray-900">Warmup Exercises</label>
+            <Select value={warmupExercise} placeholder="Select warmup exercise" open={warmupExerciseOpen} setOpen={setWarmupExerciseOpen}
+              options={WARMUP_EXERCISES} onChange={v => setWarmupExercise(v as WarmupExercise)} />
           </div>
 
           {/* Cooldown Exercises */}
           <div className="flex flex-col gap-2">
-            <CheckboxField checked={hasCooldownExercise} label="Cooldown Exercises and Stretches"
-              onToggle={() => { if (hasCooldownExercise) { setCooldownExercise(''); setCooldownExerciseOpen(false); } setHasCooldownExercise(o => !o); }} />
-            {hasCooldownExercise && (
-              <Select value={cooldownExercise} placeholder="Select cooldown exercise" open={cooldownExerciseOpen} setOpen={setCooldownExerciseOpen}
-                options={COOLDOWN_EXERCISES} onChange={v => setCooldownExercise(v as CooldownExercise)} />
-            )}
+            <label className="text-sm font-medium text-gray-900">Cooldown Exercises and Stretches</label>
+            <Select value={cooldownExercise} placeholder="Select cooldown exercise" open={cooldownExerciseOpen} setOpen={setCooldownExerciseOpen}
+              options={COOLDOWN_EXERCISES} onChange={v => setCooldownExercise(v as CooldownExercise)} />
           </div>
 
           {/* Video Upload */}

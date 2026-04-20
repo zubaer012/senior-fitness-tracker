@@ -70,7 +70,6 @@ const FILTER_CONFIGS = [
   { key: 'cooldownExercise' as const,   label: 'Cooldown Exercises and Stretches',       options: COOLDOWN_EXERCISES },
 ];
 
-const CHECKBOX_GATED_FILTERS = new Set<keyof FilterState>(['correctiveExercise', 'warmupExercise', 'cooldownExercise']);
 
 type NavProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -88,7 +87,6 @@ export default function VideoLibraryScreen() {
   const [filterPanelOpen, setFilterPanelOpen] = useState(false);
   const [filters, setFilters] = useState<FilterState>(EMPTY_FILTERS);
   const [pendingFilters, setPendingFilters] = useState<FilterState>(EMPTY_FILTERS);
-  const [pendingExpanded, setPendingExpanded] = useState<Set<keyof FilterState>>(new Set());
   const videoUrlCache = useRef<Map<number, VideoUrlCacheEntry>>(new Map());
 
   const load = useCallback(async () => {
@@ -210,9 +208,6 @@ export default function VideoLibraryScreen() {
                 onPress={() => {
                   if (!filterPanelOpen) {
                     setPendingFilters(filters);
-                    setPendingExpanded(new Set(
-                      [...CHECKBOX_GATED_FILTERS].filter(k => filters[k] !== '') as (keyof FilterState)[]
-                    ));
                   }
                   setFilterPanelOpen(o => !o);
                 }}
@@ -247,59 +242,34 @@ export default function VideoLibraryScreen() {
           {/* Filter panel */}
           {filterPanelOpen && (
             <View style={styles.filterPanel}>
-              {FILTER_CONFIGS.map(cfg => {
-                const gated = CHECKBOX_GATED_FILTERS.has(cfg.key);
-                const expanded = !gated || pendingExpanded.has(cfg.key);
-                return (
-                  <View key={cfg.key} style={styles.filterRow}>
-                    {gated ? (
-                      <TouchableOpacity
-                        style={styles.checkboxRow}
-                        onPress={() => {
-                          if (pendingExpanded.has(cfg.key)) {
-                            setPendingFilters(f => ({ ...f, [cfg.key]: '' }));
-                            setPendingExpanded(s => { const n = new Set(s); n.delete(cfg.key); return n; });
-                          } else {
-                            setPendingExpanded(s => new Set(s).add(cfg.key));
-                          }
-                        }}
-                      >
-                        <View style={[styles.checkbox, expanded && styles.checkboxChecked]}>
-                          {expanded && <Text style={styles.checkboxTick}>✓</Text>}
-                        </View>
-                        <Text style={styles.label}>{cfg.label}</Text>
-                      </TouchableOpacity>
-                    ) : (
-                      <Text style={styles.label}>{cfg.label}</Text>
-                    )}
-                    {expanded && (
-                      <View style={styles.filterOptionsRow}>
-                        {(cfg.options as readonly { value: string; label: string }[]).map(opt => {
-                          const selected = pendingFilters[cfg.key] === opt.value;
-                          return (
-                            <Pressable
-                              key={opt.value}
-                              style={[styles.filterOption, selected && styles.filterOptionSelected]}
-                              onPress={() => setPendingFilters(f => ({
-                                ...f,
-                                [cfg.key]: selected ? '' : opt.value,
-                              }))}
-                            >
-                              <Text style={[styles.filterOptionText, selected && styles.filterOptionTextSelected]}>
-                                {opt.label}
-                              </Text>
-                            </Pressable>
-                          );
-                        })}
-                      </View>
-                    )}
+              {FILTER_CONFIGS.map(cfg => (
+                <View key={cfg.key} style={styles.filterRow}>
+                  <Text style={styles.label}>{cfg.label}</Text>
+                  <View style={styles.filterOptionsRow}>
+                    {(cfg.options as readonly { value: string; label: string }[]).map(opt => {
+                      const selected = pendingFilters[cfg.key] === opt.value;
+                      return (
+                        <Pressable
+                          key={opt.value}
+                          style={[styles.filterOption, selected && styles.filterOptionSelected]}
+                          onPress={() => setPendingFilters(f => ({
+                            ...f,
+                            [cfg.key]: selected ? '' : opt.value,
+                          }))}
+                        >
+                          <Text style={[styles.filterOptionText, selected && styles.filterOptionTextSelected]}>
+                            {opt.label}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
                   </View>
-                );
-              })}
+                </View>
+              ))}
               <View style={styles.filterPanelActions}>
                 <TouchableOpacity
                   style={styles.filterClearButton}
-                  onPress={() => { setPendingFilters(EMPTY_FILTERS); setPendingExpanded(new Set()); }}
+                  onPress={() => { setPendingFilters(EMPTY_FILTERS); }}
                 >
                   <Text style={styles.filterClearText}>Clear All</Text>
                 </TouchableOpacity>
@@ -364,11 +334,13 @@ export default function VideoLibraryScreen() {
               <View style={styles.videoInfo}>
                 <Text style={styles.videoTitle} numberOfLines={2}>{video.title}</Text>
                 <Text style={styles.videoDuration}>{formatDuration(video.durationSeconds)}</Text>
-                <View style={styles.equipmentPill}>
-                  <Text style={styles.equipmentPillText}>
-                    {EQUIPMENT_OPTIONS.find(e => e.value === video.equipment)?.label ?? video.equipment}
-                  </Text>
-                </View>
+                {video.equipment && (
+                  <View style={styles.equipmentPill}>
+                    <Text style={styles.equipmentPillText}>
+                      {EQUIPMENT_OPTIONS.find(e => e.value === video.equipment)?.label ?? video.equipment}
+                    </Text>
+                  </View>
+                )}
               </View>
             </TouchableOpacity>
             </View>
@@ -538,18 +510,6 @@ const styles = StyleSheet.create({
   filterOptionSelected: { backgroundColor: '#16a34a', borderColor: '#16a34a' },
   filterOptionText: { fontSize: 13, color: '#111827' },
   filterOptionTextSelected: { color: '#fff' },
-  checkboxRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  checkbox: {
-    width: 18,
-    height: 18,
-    borderRadius: 3,
-    borderWidth: 1.5,
-    borderColor: '#d1d5db',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkboxChecked: { backgroundColor: '#16a34a', borderColor: '#16a34a' },
-  checkboxTick: { color: '#fff', fontSize: 11, fontWeight: '700' as const },
   filterPanelActions: {
     flexDirection: 'row',
     justifyContent: 'space-between',

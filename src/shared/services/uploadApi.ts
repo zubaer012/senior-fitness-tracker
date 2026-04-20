@@ -10,11 +10,11 @@ export interface PresignedUrlResponse {
 
 export interface VideoCreateRequest {
   title: string;
-  difficulty: Difficulty;
-  movementPattern: MovementPattern;
-  targetMusculature: TargetMusculature[];
-  bodySegment: BodySegment;
-  equipment: Equipment;
+  difficulty?: Difficulty;
+  movementPattern?: MovementPattern;
+  targetMusculature?: TargetMusculature[];
+  bodySegment?: BodySegment;
+  equipment?: Equipment;
   correctiveExercise?: CorrectiveExercise;
   warmupExercise?: WarmupExercise;
   cooldownExercise?: CooldownExercise;
@@ -26,11 +26,11 @@ export interface VideoCreateRequest {
 export interface VideoCreateResponse {
   id: number;
   title: string;
-  difficulty: Difficulty;
-  movementPattern: MovementPattern;
-  targetMusculature: TargetMusculature[];
-  bodySegment: BodySegment;
-  equipment: Equipment;
+  difficulty?: Difficulty;
+  movementPattern?: MovementPattern;
+  targetMusculature?: TargetMusculature[];
+  bodySegment?: BodySegment;
+  equipment?: Equipment;
   correctiveExercise?: CorrectiveExercise;
   warmupExercise?: WarmupExercise;
   cooldownExercise?: CooldownExercise;

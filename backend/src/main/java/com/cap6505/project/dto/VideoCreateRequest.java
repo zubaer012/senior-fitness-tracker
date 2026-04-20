@@ -1,29 +1,28 @@
 package com.cap6505.project.dto;
 
 import com.cap6505.project.enums.BodySegment;
-import com.cap6505.project.enums.CorrectiveExercise;
 import com.cap6505.project.enums.CooldownExercise;
+import com.cap6505.project.enums.CorrectiveExercise;
+import com.cap6505.project.enums.Difficulty;
 import com.cap6505.project.enums.Equipment;
 import com.cap6505.project.enums.MovementPattern;
-import com.cap6505.project.enums.WarmupExercise;
 import com.cap6505.project.enums.TargetMusculature;
-import java.util.List;
-import com.cap6505.project.enums.Difficulty;
+import com.cap6505.project.enums.WarmupExercise;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 
 public record VideoCreateRequest(
         @NotBlank @Size(max = 50) String title,
-        @NotNull Difficulty difficulty,
-        @NotNull MovementPattern movementPattern,
-        @NotNull @NotEmpty List<TargetMusculature> targetMusculature,
-        @NotNull BodySegment bodySegment,
-        @NotNull Equipment equipment,
+        Difficulty difficulty,
+        MovementPattern movementPattern,
+        List<TargetMusculature> targetMusculature,
+        BodySegment bodySegment,
+        Equipment equipment,
         CorrectiveExercise correctiveExercise,
         WarmupExercise warmupExercise,
         CooldownExercise cooldownExercise,
