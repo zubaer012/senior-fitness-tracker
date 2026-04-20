@@ -107,10 +107,10 @@ export default function ExerciseDetailScreen({route}: Props) {
 
       {/* Step-by-Step */}
       <View style={[styles.sectionCard, styles.greenBorder]}>
-        <div style={styles.sectionTitleRow}>
+        <View style={styles.sectionTitleRow}>
           <List size={22} color="#111827" />
           <Text style={styles.sectionTitleText}>Step-by-Step Instructions</Text>
-        </div>
+        </View>
         {exercise.steps.map((step, index) => (
           <View key={index} style={styles.stepRow}>
             <View style={styles.stepNumber}>
