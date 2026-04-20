@@ -101,15 +101,12 @@ export default function VideoUploadScreen() {
   const [targetMusculatureOpen, setTargetMusculatureOpen] = useState(false);
   const [bodySegment, setBodySegment] = useState<BodySegment | ''>('');
   const [bodySegmentOpen, setBodySegmentOpen] = useState(false);
-  const [hasCorrectiveExercise, setHasCorrectiveExercise] = useState(false);
   const [correctiveExercise, setCorrectiveExercise] = useState<CorrectiveExercise | ''>('');
   const [correctiveExerciseOpen, setCorrectiveExerciseOpen] = useState(false);
   const [equipment, setEquipment] = useState<Equipment | ''>('');
   const [equipmentOpen, setEquipmentOpen] = useState(false);
-  const [hasWarmupExercise, setHasWarmupExercise] = useState(false);
   const [warmupExercise, setWarmupExercise] = useState<WarmupExercise | ''>('');
   const [warmupExerciseOpen, setWarmupExerciseOpen] = useState(false);
-  const [hasCooldownExercise, setHasCooldownExercise] = useState(false);
   const [cooldownExercise, setCooldownExercise] = useState<CooldownExercise | ''>('');
   const [cooldownExerciseOpen, setCooldownExerciseOpen] = useState(false);
   const [selectedVideo, setSelectedVideo] = useState<SelectedVideo | null>(null);
@@ -204,11 +201,11 @@ export default function VideoUploadScreen() {
 
       await saveVideoMetadata({
         title: title.trim(),
-        difficulty: difficulty as Difficulty,
-        movementPattern: movementPattern as MovementPattern,
-        targetMusculature,
-        bodySegment: bodySegment as BodySegment,
-        equipment: equipment as Equipment,
+        difficulty: difficulty || undefined,
+        movementPattern: movementPattern || undefined,
+        targetMusculature: targetMusculature.length > 0 ? targetMusculature : undefined,
+        bodySegment: bodySegment || undefined,
+        equipment: equipment || undefined,
         correctiveExercise: correctiveExercise || undefined,
         warmupExercise: warmupExercise || undefined,
         cooldownExercise: cooldownExercise || undefined,
@@ -231,13 +228,10 @@ export default function VideoUploadScreen() {
       setBodySegmentOpen(false);
       setEquipment('');
       setEquipmentOpen(false);
-      setHasCorrectiveExercise(false);
       setCorrectiveExercise('');
       setCorrectiveExerciseOpen(false);
-      setHasWarmupExercise(false);
       setWarmupExercise('');
       setWarmupExerciseOpen(false);
-      setHasCooldownExercise(false);
       setCooldownExercise('');
       setCooldownExerciseOpen(false);
       setSelectedVideo(null);
@@ -254,8 +248,7 @@ export default function VideoUploadScreen() {
   };
 
   const isSubmitEnabled =
-    !!title.trim() && !!difficulty && !!movementPattern && targetMusculature.length > 0 &&
-    !!bodySegment && !!equipment && !!selectedVideo && !!thumbnailBlob && !!durationSeconds && !isUploading;
+    !!title.trim() && !!selectedVideo && !!thumbnailBlob && !!durationSeconds && !isUploading;
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -488,160 +481,106 @@ export default function VideoUploadScreen() {
 
         {/* Corrective Exercises / Rehabilitation */}
         <View style={styles.field}>
+          <Text style={styles.label}>Corrective Exercises / Rehabilitation</Text>
           <TouchableOpacity
-            style={styles.checkboxRow}
-            onPress={() => {
-              if (hasCorrectiveExercise) {
-                setCorrectiveExercise('');
-                setCorrectiveExerciseOpen(false);
-              }
-              setHasCorrectiveExercise(o => !o);
-            }}
+            style={[styles.selectTrigger, correctiveExerciseOpen && styles.inputFocused]}
+            onPress={() => setCorrectiveExerciseOpen((o) => !o)}
           >
-            <View style={[styles.checkbox, hasCorrectiveExercise && styles.checkboxChecked]}>
-              {hasCorrectiveExercise && <Text style={styles.checkboxTick}>✓</Text>}
-            </View>
-            <Text style={styles.label}>Corrective Exercises / Rehabilitation</Text>
+            <Text style={correctiveExercise ? styles.selectValue : styles.selectPlaceholder}>
+              {correctiveExercise
+                ? CORRECTIVE_EXERCISES.find((e) => e.value === correctiveExercise)?.label
+                : 'Select corrective exercise'}
+            </Text>
+            <Text style={styles.chevron}>▾</Text>
           </TouchableOpacity>
-          {hasCorrectiveExercise && (
-            <>
-              <TouchableOpacity
-                style={[styles.selectTrigger, correctiveExerciseOpen && styles.inputFocused]}
-                onPress={() => setCorrectiveExerciseOpen((o) => !o)}
-              >
-                <Text style={correctiveExercise ? styles.selectValue : styles.selectPlaceholder}>
-                  {correctiveExercise
-                    ? CORRECTIVE_EXERCISES.find((e) => e.value === correctiveExercise)?.label
-                    : 'Select corrective exercise'}
-                </Text>
-                <Text style={styles.chevron}>▾</Text>
-              </TouchableOpacity>
-              {correctiveExerciseOpen && (
-                <View style={styles.selectList}>
-                  {CORRECTIVE_EXERCISES.map((ex) => (
-                    <Pressable
-                      key={ex.value}
-                      style={({ pressed, hovered }: any) => [
-                        styles.selectItem,
-                        correctiveExercise === ex.value && styles.selectItemActive,
-                        (pressed || hovered) && correctiveExercise !== ex.value && styles.selectItemHovered,
-                      ]}
-                      onPress={() => { setCorrectiveExercise(ex.value); setCorrectiveExerciseOpen(false); }}
-                    >
-                      <Text style={[styles.selectItemText, correctiveExercise === ex.value && styles.selectItemTextActive]}>
-                        {ex.label}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-              )}
-            </>
+          {correctiveExerciseOpen && (
+            <View style={styles.selectList}>
+              {CORRECTIVE_EXERCISES.map((ex) => (
+                <Pressable
+                  key={ex.value}
+                  style={({ pressed, hovered }: any) => [
+                    styles.selectItem,
+                    correctiveExercise === ex.value && styles.selectItemActive,
+                    (pressed || hovered) && correctiveExercise !== ex.value && styles.selectItemHovered,
+                  ]}
+                  onPress={() => { setCorrectiveExercise(ex.value); setCorrectiveExerciseOpen(false); }}
+                >
+                  <Text style={[styles.selectItemText, correctiveExercise === ex.value && styles.selectItemTextActive]}>
+                    {ex.label}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
           )}
         </View>
 
         {/* Warmup Exercises */}
         <View style={styles.field}>
+          <Text style={styles.label}>Warmup Exercises</Text>
           <TouchableOpacity
-            style={styles.checkboxRow}
-            onPress={() => {
-              if (hasWarmupExercise) {
-                setWarmupExercise('');
-                setWarmupExerciseOpen(false);
-              }
-              setHasWarmupExercise(o => !o);
-            }}
+            style={[styles.selectTrigger, warmupExerciseOpen && styles.inputFocused]}
+            onPress={() => setWarmupExerciseOpen((o) => !o)}
           >
-            <View style={[styles.checkbox, hasWarmupExercise && styles.checkboxChecked]}>
-              {hasWarmupExercise && <Text style={styles.checkboxTick}>✓</Text>}
-            </View>
-            <Text style={styles.label}>Warmup Exercises</Text>
+            <Text style={warmupExercise ? styles.selectValue : styles.selectPlaceholder}>
+              {warmupExercise
+                ? WARMUP_EXERCISES.find((w) => w.value === warmupExercise)?.label
+                : 'Select warmup exercise'}
+            </Text>
+            <Text style={styles.chevron}>▾</Text>
           </TouchableOpacity>
-          {hasWarmupExercise && (
-            <>
-              <TouchableOpacity
-                style={[styles.selectTrigger, warmupExerciseOpen && styles.inputFocused]}
-                onPress={() => setWarmupExerciseOpen((o) => !o)}
-              >
-                <Text style={warmupExercise ? styles.selectValue : styles.selectPlaceholder}>
-                  {warmupExercise
-                    ? WARMUP_EXERCISES.find((w) => w.value === warmupExercise)?.label
-                    : 'Select warmup exercise'}
-                </Text>
-                <Text style={styles.chevron}>▾</Text>
-              </TouchableOpacity>
-              {warmupExerciseOpen && (
-                <View style={styles.selectList}>
-                  {WARMUP_EXERCISES.map((w) => (
-                    <Pressable
-                      key={w.value}
-                      style={({ pressed, hovered }: any) => [
-                        styles.selectItem,
-                        warmupExercise === w.value && styles.selectItemActive,
-                        (pressed || hovered) && warmupExercise !== w.value && styles.selectItemHovered,
-                      ]}
-                      onPress={() => { setWarmupExercise(w.value); setWarmupExerciseOpen(false); }}
-                    >
-                      <Text style={[styles.selectItemText, warmupExercise === w.value && styles.selectItemTextActive]}>
-                        {w.label}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-              )}
-            </>
+          {warmupExerciseOpen && (
+            <View style={styles.selectList}>
+              {WARMUP_EXERCISES.map((w) => (
+                <Pressable
+                  key={w.value}
+                  style={({ pressed, hovered }: any) => [
+                    styles.selectItem,
+                    warmupExercise === w.value && styles.selectItemActive,
+                    (pressed || hovered) && warmupExercise !== w.value && styles.selectItemHovered,
+                  ]}
+                  onPress={() => { setWarmupExercise(w.value); setWarmupExerciseOpen(false); }}
+                >
+                  <Text style={[styles.selectItemText, warmupExercise === w.value && styles.selectItemTextActive]}>
+                    {w.label}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
           )}
         </View>
 
         {/* Cooldown Exercises and Stretches */}
         <View style={styles.field}>
+          <Text style={styles.label}>Cooldown Exercises and Stretches</Text>
           <TouchableOpacity
-            style={styles.checkboxRow}
-            onPress={() => {
-              if (hasCooldownExercise) {
-                setCooldownExercise('');
-                setCooldownExerciseOpen(false);
-              }
-              setHasCooldownExercise(o => !o);
-            }}
+            style={[styles.selectTrigger, cooldownExerciseOpen && styles.inputFocused]}
+            onPress={() => setCooldownExerciseOpen((o) => !o)}
           >
-            <View style={[styles.checkbox, hasCooldownExercise && styles.checkboxChecked]}>
-              {hasCooldownExercise && <Text style={styles.checkboxTick}>✓</Text>}
-            </View>
-            <Text style={styles.label}>Cooldown Exercises and Stretches</Text>
+            <Text style={cooldownExercise ? styles.selectValue : styles.selectPlaceholder}>
+              {cooldownExercise
+                ? COOLDOWN_EXERCISES.find((c) => c.value === cooldownExercise)?.label
+                : 'Select cooldown exercise'}
+            </Text>
+            <Text style={styles.chevron}>▾</Text>
           </TouchableOpacity>
-          {hasCooldownExercise && (
-            <>
-              <TouchableOpacity
-                style={[styles.selectTrigger, cooldownExerciseOpen && styles.inputFocused]}
-                onPress={() => setCooldownExerciseOpen((o) => !o)}
-              >
-                <Text style={cooldownExercise ? styles.selectValue : styles.selectPlaceholder}>
-                  {cooldownExercise
-                    ? COOLDOWN_EXERCISES.find((c) => c.value === cooldownExercise)?.label
-                    : 'Select cooldown exercise'}
-                </Text>
-                <Text style={styles.chevron}>▾</Text>
-              </TouchableOpacity>
-              {cooldownExerciseOpen && (
-                <View style={styles.selectList}>
-                  {COOLDOWN_EXERCISES.map((c) => (
-                    <Pressable
-                      key={c.value}
-                      style={({ pressed, hovered }: any) => [
-                        styles.selectItem,
-                        cooldownExercise === c.value && styles.selectItemActive,
-                        (pressed || hovered) && cooldownExercise !== c.value && styles.selectItemHovered,
-                      ]}
-                      onPress={() => { setCooldownExercise(c.value); setCooldownExerciseOpen(false); }}
-                    >
-                      <Text style={[styles.selectItemText, cooldownExercise === c.value && styles.selectItemTextActive]}>
-                        {c.label}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-              )}
-            </>
+          {cooldownExerciseOpen && (
+            <View style={styles.selectList}>
+              {COOLDOWN_EXERCISES.map((c) => (
+                <Pressable
+                  key={c.value}
+                  style={({ pressed, hovered }: any) => [
+                    styles.selectItem,
+                    cooldownExercise === c.value && styles.selectItemActive,
+                    (pressed || hovered) && cooldownExercise !== c.value && styles.selectItemHovered,
+                  ]}
+                  onPress={() => { setCooldownExercise(c.value); setCooldownExerciseOpen(false); }}
+                >
+                  <Text style={[styles.selectItemText, cooldownExercise === c.value && styles.selectItemTextActive]}>
+                    {c.label}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
           )}
         </View>
 
@@ -869,18 +808,6 @@ const styles = StyleSheet.create({
   },
   chipText: { fontSize: 12, color: '#111827' },
   chipRemove: { fontSize: 14, color: '#6b7280' },
-  checkboxRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  checkbox: {
-    width: 18,
-    height: 18,
-    borderRadius: 3,
-    borderWidth: 1.5,
-    borderColor: '#d1d5db',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkboxChecked: { backgroundColor: '#16a34a', borderColor: '#16a34a' },
-  checkboxTick: { color: '#fff', fontSize: 11, fontWeight: '700' },
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.55)',

@@ -54,7 +54,6 @@ const FILTER_CONFIGS = [
   { key: 'cooldownExercise' as const,   label: 'Cooldown Exercises and Stretches',       options: COOLDOWN_EXERCISES },
 ];
 
-const CHECKBOX_GATED_FILTERS = new Set<keyof FilterState>(['correctiveExercise', 'warmupExercise', 'cooldownExercise']);
 
 export function VideoLibrary() {
   const navigate = useNavigate();
@@ -70,7 +69,6 @@ export function VideoLibrary() {
   const [filterPanelOpen, setFilterPanelOpen] = useState(false);
   const [filters, setFilters] = useState<FilterState>(EMPTY_FILTERS);
   const [pendingFilters, setPendingFilters] = useState<FilterState>(EMPTY_FILTERS);
-  const [pendingExpanded, setPendingExpanded] = useState<Set<keyof FilterState>>(new Set());
   const videoUrlCache = useRef<Map<number, VideoUrlCacheEntry>>(new Map());
 
   const load = useCallback(async () => {
@@ -187,7 +185,6 @@ export function VideoLibrary() {
                 onClick={() => {
                   if (!filterPanelOpen) {
                     setPendingFilters(filters);
-                    setPendingExpanded(new Set([...CHECKBOX_GATED_FILTERS].filter(k => filters[k] !== '') as (keyof FilterState)[]));
                   }
                   setFilterPanelOpen(o => !o);
                 }}
@@ -218,50 +215,28 @@ export function VideoLibrary() {
           {/* Filter panel */}
           {filterPanelOpen && (
             <div className="border-t border-gray-100 pt-4 flex flex-col gap-4">
-              {FILTER_CONFIGS.map(cfg => {
-                const gated = CHECKBOX_GATED_FILTERS.has(cfg.key);
-                const expanded = !gated || pendingExpanded.has(cfg.key);
-                return (
-                  <div key={cfg.key} className="flex flex-col gap-2">
-                    {gated ? (
-                      <button className="flex items-center gap-2.5 cursor-pointer" onClick={() => {
-                        if (pendingExpanded.has(cfg.key)) {
-                          setPendingFilters(f => ({ ...f, [cfg.key]: '' }));
-                          setPendingExpanded(s => { const n = new Set(s); n.delete(cfg.key); return n; });
-                        } else {
-                          setPendingExpanded(s => new Set(s).add(cfg.key));
-                        }
-                      }}>
-                        <div className={`w-[18px] h-[18px] rounded-sm border-[1.5px] flex items-center justify-center flex-shrink-0 ${expanded ? 'bg-green-600 border-green-600' : 'border-gray-300'}`}>
-                          {expanded && <span className="text-white text-xs font-bold leading-none">✓</span>}
-                        </div>
-                        <span className="text-sm font-medium text-gray-900">{cfg.label}</span>
-                      </button>
-                    ) : (
-                      <span className="text-sm font-medium text-gray-900">{cfg.label}</span>
-                    )}
-                    {expanded && (
-                      <div className="flex flex-wrap gap-2">
-                        {(cfg.options as readonly { value: string; label: string }[]).map(opt => {
-                          const selected = pendingFilters[cfg.key] === opt.value;
-                          return (
-                            <button
-                              key={opt.value}
-                              className={`py-1.5 px-3 rounded-full border text-sm cursor-pointer ${selected ? 'bg-green-600 border-green-600 text-white' : 'bg-white border-gray-300 text-gray-900 hover:bg-gray-50'}`}
-                              onClick={() => setPendingFilters(f => ({ ...f, [cfg.key]: selected ? '' : opt.value }))}
-                            >
-                              {opt.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
+              {FILTER_CONFIGS.map(cfg => (
+                <div key={cfg.key} className="flex flex-col gap-2">
+                  <span className="text-sm font-medium text-gray-900">{cfg.label}</span>
+                  <div className="flex flex-wrap gap-2">
+                    {(cfg.options as readonly { value: string; label: string }[]).map(opt => {
+                      const selected = pendingFilters[cfg.key] === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          className={`py-1.5 px-3 rounded-full border text-sm cursor-pointer ${selected ? 'bg-green-600 border-green-600 text-white' : 'bg-white border-gray-300 text-gray-900 hover:bg-gray-50'}`}
+                          onClick={() => setPendingFilters(f => ({ ...f, [cfg.key]: selected ? '' : opt.value }))}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
                   </div>
-                );
-              })}
+                </div>
+              ))}
               <div className="flex justify-between border-t border-gray-100 pt-3">
                 <button className="py-2 px-4 rounded-md border border-gray-300 text-sm text-gray-900 min-w-[110px] cursor-pointer"
-                  onClick={() => { setPendingFilters(EMPTY_FILTERS); setPendingExpanded(new Set()); }}>
+                  onClick={() => { setPendingFilters(EMPTY_FILTERS); }}>
                   Clear All
                 </button>
                 <button className="py-2 px-4 rounded-md bg-green-600 text-white text-sm font-semibold min-w-[110px] cursor-pointer"
@@ -311,9 +286,11 @@ export function VideoLibrary() {
                   <div className="flex-1 flex flex-col gap-1 pl-2 pt-1">
                     <span className="text-sm font-medium text-gray-900 line-clamp-2">{video.title}</span>
                     <span className="text-xs text-gray-500">{formatDuration(video.durationSeconds)}</span>
-                    <span className="self-start bg-gray-100 text-gray-700 text-[11px] rounded-xl py-0.5 px-2 mt-0.5">
-                      {EQUIPMENT_OPTIONS.find(e => e.value === video.equipment)?.label ?? video.equipment}
-                    </span>
+                    {video.equipment && (
+                      <span className="self-start bg-gray-100 text-gray-700 text-[11px] rounded-xl py-0.5 px-2 mt-0.5">
+                        {EQUIPMENT_OPTIONS.find(e => e.value === video.equipment)?.label ?? video.equipment}
+                      </span>
+                    )}
                   </div>
                 </button>
               </div>

@@ -26,11 +26,9 @@ public class Video {
     private String title;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private Difficulty difficulty;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private MovementPattern movementPattern;
 
     @ElementCollection
@@ -40,11 +38,9 @@ public class Video {
     private List<TargetMusculature> targetMusculature = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private BodySegment bodySegment;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private Equipment equipment;
 
     @Enumerated(EnumType.STRING)

@@ -4,11 +4,11 @@ import type { BodySegment, CooldownExercise, CorrectiveExercise, Equipment, Move
 export interface VideoListResponse {
   id: number;
   title: string;
-  difficulty: Difficulty;
-  movementPattern: MovementPattern;
-  targetMusculature: TargetMusculature[];
-  bodySegment: BodySegment;
-  equipment: Equipment;
+  difficulty?: Difficulty;
+  movementPattern?: MovementPattern;
+  targetMusculature?: TargetMusculature[];
+  bodySegment?: BodySegment;
+  equipment?: Equipment;
   correctiveExercise?: CorrectiveExercise;
   warmupExercise?: WarmupExercise;
   cooldownExercise?: CooldownExercise;
