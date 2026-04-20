@@ -1,39 +1,72 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import type { UserAccount, UserProfile, ExerciseCompletion } from '@shared/data/userDatabase';
 import { calcWeeklyStats } from '@shared/data/userDatabase';
-import {
-  createAccount,
-  loginAccount,
-  logoutAccount,
-  getCurrentUserId,
-  getAccountById,
-  getProfile,
-  saveProfile as storageSaveProfile,
-  updateProfile as storageUpdateProfile,
-  addCompletion as storageAddCompletion,
-  removeCompletion as storageRemoveCompletion,
-  getCompletions,
-  isTodayCompleted,
-} from '@/lib/storage';
+import { saveSession, getToken, getSavedAccount, updateSavedAccount, clearSession } from '@/lib/storage';
+import { API_BASE_URL } from '@/shared/constants/api';
 
 interface AuthContextType {
   account: UserAccount | null;
   profile: UserProfile | null;
   isLoading: boolean;
-  login: (email: string, password: string) => { success: boolean; error?: string };
+  completions: ExerciseCompletion[];
+  login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
-  signup: (email: string, password: string) => { success: boolean; error?: string };
-  saveProfile: (profile: UserProfile) => void;
-  updateProfile: (updates: Partial<UserProfile>) => void;
-  addCompletion: (exerciseId: string, durationMinutes: number) => void;
-  removeCompletion: (exerciseId: string) => void;
+  signup: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  saveProfile: (profile: UserProfile) => Promise<void>;
+  updateProfile: (updates: Partial<UserProfile>) => Promise<void>;
+  addCompletion: (exerciseId: string, durationMinutes: number) => Promise<void>;
+  removeCompletion: (exerciseId: string) => Promise<void>;
   isTodayCompleted: (exerciseId: string) => boolean;
   getWeeklyStats: () => { daysActive: number; exercisesDone: number; minutesTotal: number };
-  completions: ExerciseCompletion[];
-  refreshCompletions: () => void;
+  refreshCompletions: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
+
+function apiFetch(path: string, options: RequestInit = {}): Promise<Response> {
+  const token = getToken();
+  return fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers ?? {}),
+    },
+  });
+}
+
+function buildAccount(data: {
+  userId: string;
+  email: string;
+  profileComplete: boolean;
+  createdAt: string;
+}): UserAccount {
+  return {
+    id: data.userId,
+    email: data.email,
+    password: '',
+    createdAt: data.createdAt,
+    profileComplete: data.profileComplete,
+  };
+}
+
+function buildProfile(data: Record<string, unknown>, userId: string): UserProfile {
+  return {
+    userId,
+    firstName: (data.firstName as string) ?? '',
+    lastName: (data.lastName as string) ?? '',
+    age: (data.age as number) ?? 0,
+    gender: (data.gender as UserProfile['gender']) ?? 'prefer_not_to_say',
+    fitnessLevel: (data.fitnessLevel as UserProfile['fitnessLevel']) ?? 'beginner',
+    goals: (data.goals as string[]) ?? [],
+    healthConditions: (data.healthConditions as string[]) ?? [],
+    dailyGoalMinutes: (data.dailyGoalMinutes as number) ?? 20,
+    programExerciseIds: (data.programExerciseIds as string[]) ?? [],
+    prescribedBy: (data.prescribedBy as string) ?? '',
+    programType: (data.programType as string) ?? '',
+    memberSince: (data.memberSince as string) ?? new Date().toISOString(),
+  };
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [account, setAccount] = useState<UserAccount | null>(null);
@@ -42,89 +75,178 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [completions, setCompletions] = useState<ExerciseCompletion[]>([]);
 
   useEffect(() => {
-    const userId = getCurrentUserId();
-    if (userId) {
-      const acc = getAccountById(userId);
-      if (acc) {
-        setAccount(acc);
-        setProfile(getProfile(userId));
-        setCompletions(getCompletions(userId));
+    async function init() {
+      const saved = getSavedAccount();
+      if (saved) {
+        setAccount(saved);
+        await Promise.all([loadProfile(saved.id), loadCompletions(saved.id)]);
       }
+      setIsLoading(false);
     }
-    setIsLoading(false);
+    init();
   }, []);
 
-  function login(email: string, password: string) {
-    const result = loginAccount(email, password);
-    if (result.success && result.account) {
-      setAccount(result.account);
-      setProfile(getProfile(result.account.id));
-      setCompletions(getCompletions(result.account.id));
+  async function loadProfile(userId: string) {
+    try {
+      const res = await apiFetch('/api/profile');
+      if (res.ok) {
+        const data = await res.json();
+        setProfile(buildProfile(data, userId));
+      }
+    } catch {}
+  }
+
+  async function loadCompletions(userId: string) {
+    try {
+      const res = await apiFetch(`/api/completions/${userId}`);
+      if (res.ok) {
+        const data: Array<{
+          id: number;
+          userId: string;
+          exerciseId: string;
+          completedAt: string;
+          durationMinutes: number;
+        }> = await res.json();
+        setCompletions(
+          data.map(c => ({
+            id: String(c.id),
+            userId: c.userId,
+            exerciseId: c.exerciseId,
+            completedAt: c.completedAt,
+            durationMinutes: c.durationMinutes,
+          })),
+        );
+      }
+    } catch {}
+  }
+
+  async function login(email: string, password: string) {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        return { success: false, error: (err as { message?: string }).message ?? 'Incorrect email or password.' };
+      }
+      const data = await res.json();
+      const acc = buildAccount(data);
+      saveSession(data.token, acc);
+      setAccount(acc);
+      await Promise.all([loadProfile(acc.id), loadCompletions(acc.id)]);
+      return { success: true };
+    } catch {
+      return { success: false, error: 'Could not connect to server.' };
     }
-    return { success: result.success, error: result.error };
   }
 
   function logout() {
-    logoutAccount();
+    clearSession();
     setAccount(null);
     setProfile(null);
     setCompletions([]);
   }
 
-  function signup(email: string, password: string) {
-    const result = createAccount(email, password);
-    if (result.success && result.account) {
-      setAccount(result.account);
+  async function signup(email: string, password: string) {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/auth/signup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        return { success: false, error: (err as { message?: string }).message ?? 'Signup failed.' };
+      }
+      const data = await res.json();
+      const acc = buildAccount(data);
+      saveSession(data.token, acc);
+      setAccount(acc);
       setProfile(null);
       setCompletions([]);
-    }
-    return { success: result.success, error: result.error };
-  }
-
-  function saveProfile(p: UserProfile) {
-    storageSaveProfile(p);
-    setProfile(p);
-    // Refresh account to get profileComplete = true
-    if (account) {
-      const updated = getAccountById(account.id);
-      if (updated) setAccount(updated);
+      return { success: true };
+    } catch {
+      return { success: false, error: 'Could not connect to server.' };
     }
   }
 
-  function updateProfile(updates: Partial<UserProfile>) {
+  async function saveProfile(p: UserProfile) {
     if (!account) return;
-    storageUpdateProfile(account.id, updates);
-    setProfile(prev => (prev ? { ...prev, ...updates } : prev));
+    const res = await apiFetch('/api/profile', {
+      method: 'POST',
+      body: JSON.stringify(p),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setProfile(buildProfile(data, account.id));
+      const updated = { ...account, profileComplete: true };
+      setAccount(updated);
+      updateSavedAccount({ profileComplete: true });
+    }
   }
 
-  function addCompletion(exerciseId: string, durationMinutes: number) {
+  async function updateProfile(updates: Partial<UserProfile>) {
     if (!account) return;
-    const c = storageAddCompletion(account.id, exerciseId, durationMinutes);
-    setCompletions(prev => [...prev, c]);
+    const res = await apiFetch('/api/profile', {
+      method: 'PUT',
+      body: JSON.stringify(updates),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setProfile(buildProfile(data, account.id));
+    }
   }
 
-  function removeCompletion(exerciseId: string) {
+  async function addCompletion(exerciseId: string, durationMinutes: number) {
     if (!account) return;
+    const completedAt = new Date().toISOString();
+    try {
+      const res = await apiFetch('/api/completions', {
+        method: 'POST',
+        body: JSON.stringify({ userId: account.id, exerciseId, durationMinutes, completedAt }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setCompletions(prev => [
+          ...prev,
+          {
+            id: String(data.id),
+            userId: account.id,
+            exerciseId,
+            completedAt: data.completedAt,
+            durationMinutes,
+          },
+        ]);
+      }
+    } catch {}
+  }
 
-    storageRemoveCompletion(account.id, exerciseId);
-
+  async function removeCompletion(exerciseId: string) {
+    if (!account) return;
+    try {
+      await apiFetch(`/api/completions/${account.id}/${exerciseId}/today`, { method: 'DELETE' });
+    } catch {}
     const today = new Date().toDateString();
-    setCompletions(prev => prev.filter(c =>
-      !(c.exerciseId === exerciseId && new Date(c.completedAt).toDateString() === today)
-    ));
+    setCompletions(prev =>
+      prev.filter(c => !(c.exerciseId === exerciseId && new Date(c.completedAt).toDateString() === today)),
+    );
   }
 
-  function checkTodayCompleted(exerciseId: string): boolean {
-    if (!account) return false;
-    return isTodayCompleted(account.id, exerciseId);
+  function isTodayCompleted(exerciseId: string): boolean {
+    const today = new Date().toDateString();
+    return completions.some(
+      c => c.exerciseId === exerciseId && new Date(c.completedAt).toDateString() === today,
+    );
   }
 
   function getWeeklyStats() {
     return calcWeeklyStats(completions);
   }
 
-  function refreshCompletions() {
-    if (account) setCompletions(getCompletions(account.id));
+  async function refreshCompletions() {
+    if (account) await loadCompletions(account.id);
   }
 
   return (
@@ -133,6 +255,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         account,
         profile,
         isLoading,
+        completions,
         login,
         logout,
         signup,
@@ -140,9 +263,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         updateProfile,
         addCompletion,
         removeCompletion,
-        isTodayCompleted: checkTodayCompleted,
+        isTodayCompleted,
         getWeeklyStats,
-        completions,
         refreshCompletions,
       }}
     >

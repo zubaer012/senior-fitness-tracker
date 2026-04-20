@@ -11,7 +11,7 @@ export function Login() {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
     if (!email.trim() || !password) {
@@ -19,7 +19,7 @@ export function Login() {
       return;
     }
     setIsSubmitting(true);
-    const result = login(email.trim(), password);
+    const result = await login(email.trim(), password);
     setIsSubmitting(false);
     if (!result.success) {
       setError(result.error ?? 'Login failed.');

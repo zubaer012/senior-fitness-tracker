@@ -12,7 +12,7 @@ export function Signup() {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
 
@@ -34,7 +34,7 @@ export function Signup() {
     }
 
     setIsSubmitting(true);
-    const result = signup(email.trim(), password);
+    const result = await signup(email.trim(), password);
     setIsSubmitting(false);
 
     if (!result.success) {

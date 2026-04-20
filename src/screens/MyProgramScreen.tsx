@@ -13,21 +13,17 @@ import type { RootStackParamList, Exercise } from '../types';
 import {
   Timer,
   CheckCircle2,
-  Dumbbell,
   ChevronRight,
 } from 'lucide-react-native';
 import { getExercisesByIds } from '@shared/data/exercises';
 import { useAuth } from '../context/AuthContext';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type NavProp = NativeStackNavigationProp<RootStackParamList>;
-
-const STORAGE_KEY = '@my_daily_program';
 
 export default function MyProgramScreen() {
   const navigation = useNavigation<NavProp>();
   // Added removeCompletion from useAuth
-  const { profile, checkTodayCompleted, addCompletion, removeCompletion } = useAuth();
+  const { profile, completions, checkTodayCompleted, addCompletion, removeCompletion } = useAuth();
 
   const [exercisesState, setExercisesState] = useState<Exercise[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -35,34 +31,13 @@ export default function MyProgramScreen() {
   useEffect(() => {
     if (!profile) return;
 
-    const loadExercises = async () => {
-      try {
-        const saved = await AsyncStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          setExercisesState(JSON.parse(saved));
-        } else {
-          const exercises = getExercisesByIds(profile.programExerciseIds).map(
-            ex => ({
-              ...ex,
-              completed: checkTodayCompleted(ex.id),
-            }),
-          );
-          setExercisesState(exercises);
-        }
-      } catch (e) {
-        console.error('Failed to load exercises', e);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    loadExercises();
-  }, [profile]);
-
-  useEffect(() => {
-    if (!isLoading) {
-      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(exercisesState));
-    }
-  }, [exercisesState, isLoading]);
+    const exercises = getExercisesByIds(profile.programExerciseIds).map(ex => ({
+      ...ex,
+      completed: checkTodayCompleted(ex.id),
+    }));
+    setExercisesState(exercises);
+    setIsLoading(false);
+  }, [profile, completions]);
 
   // Updated toggle logic to match the Web version's persistence
   const handleToggle = (id: string) => {
@@ -192,12 +167,9 @@ export default function MyProgramScreen() {
         </View>
       ) : (
         <View style={styles.encourageBox}>
-          <View style={styles.encourageRow}>
-            <Dumbbell size={24} color="#92400E" />
-            <Text style={styles.encourageText}>
-              💪 Keep it up! Every exercise counts toward your health goals.
-            </Text>
-          </View>
+          <Text style={styles.encourageText}>
+            💪 Keep it up! Every exercise counts toward your health goals.
+          </Text>
         </View>
       )}
     </ScrollView>
@@ -257,7 +229,7 @@ const styles = StyleSheet.create({
   badgeText: { fontSize: 14, fontWeight: '700' },
   encourageBox: { backgroundColor: '#FEFCE8', borderRadius: 20, padding: 24, marginTop: 8, borderWidth: 4, borderColor: '#FDE047' },
   encourageBoxComplete: { backgroundColor: '#22C55E', borderRadius: 20, padding: 24, marginTop: 8, borderWidth: 4, borderColor: '#16A34A' },
-  encourageRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  encourageRow: { alignItems: 'center', justifyContent: 'center', gap: 8 },
   encourageText: { fontSize: 18, fontWeight: '700', color: '#854D0E', textAlign: 'center' },
   encourageTextComplete: { fontSize: 18, fontWeight: '700', color: '#FFFFFF', textAlign: 'center' },
 });

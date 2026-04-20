@@ -8,7 +8,7 @@ import type { ExerciseRecord } from "@shared/data/exercises";
 type ExerciseWithCompletion = ExerciseRecord & { completed: boolean };
 
 export function MyProgram() {
-  const { profile, isTodayCompleted, addCompletion, removeCompletion } = useAuth();
+  const { profile, completions, isTodayCompleted, addCompletion, removeCompletion } = useAuth();
   const [exercisesState, setExercisesState] = useState<ExerciseWithCompletion[]>([]);
 
   useEffect(() => {
@@ -19,7 +19,7 @@ export function MyProgram() {
         completed: isTodayCompleted(ex.id),
       }))
     );
-  }, [profile]);
+  }, [profile, completions]);
 
   if (!profile) return null;
 

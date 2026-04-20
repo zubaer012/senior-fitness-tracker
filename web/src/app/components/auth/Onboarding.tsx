@@ -67,7 +67,7 @@ export function Onboarding() {
     setGoals(prev => prev.includes(g) ? prev.filter(x => x !== g) : [...prev, g]);
   }
 
-  function nextStep() {
+  async function nextStep() {
     setError('');
     if (step === 'basic') {
       if (!firstName.trim() || !lastName.trim()) {
@@ -109,7 +109,7 @@ export function Onboarding() {
         programType: getProgramType(fitnessLevel),
         memberSince: new Date().getFullYear().toString(),
       };
-      saveProfile(profile);
+      await saveProfile(profile);
       setStep('done');
     }
   }
