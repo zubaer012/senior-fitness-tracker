@@ -7,6 +7,7 @@ import com.cap6505.project.repository.ExerciseCompletionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.cap6505.project.entity.ExerciseSet;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -27,6 +28,16 @@ public class ExerciseCompletionService {
         completion.setDurationMinutes(request.getDurationMinutes());
         if (request.getCompletedAt() != null && !request.getCompletedAt().isEmpty()) {
             completion.setCompletedAt(LocalDateTime.parse(request.getCompletedAt(), DateTimeFormatter.ISO_DATE_TIME));
+        }
+        if (request.getSets() != null) {
+            for (ExerciseCompletionRequest.SetRequest sr : request.getSets()) {
+                com.cap6505.project.entity.ExerciseSet set = new com.cap6505.project.entity.ExerciseSet();
+                set.setCompletion(completion);
+                set.setSetNumber(sr.getSetNumber());
+                set.setReps(sr.getReps());
+                set.setWeight(sr.getWeight());
+                completion.getSets().add(set);
+            }
         }
         return toResponse(repository.save(completion));
     }
@@ -52,6 +63,16 @@ public class ExerciseCompletionService {
         response.setExerciseId(c.getExerciseId());
         response.setCompletedAt(c.getCompletedAt().toString());
         response.setDurationMinutes(c.getDurationMinutes());
+        response.setSets(c.getSets().stream().map(this::toSetResponse).collect(Collectors.toList()));
         return response;
+    }
+
+    private ExerciseCompletionResponse.SetResponse toSetResponse(ExerciseSet s) {
+        ExerciseCompletionResponse.SetResponse r = new ExerciseCompletionResponse.SetResponse();
+        r.setId(s.getId());
+        r.setSetNumber(s.getSetNumber());
+        r.setReps(s.getReps());
+        r.setWeight(s.getWeight());
+        return r;
     }
 }

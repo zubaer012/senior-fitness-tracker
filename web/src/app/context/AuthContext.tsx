@@ -14,7 +14,7 @@ interface AuthContextType {
   signup: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   saveProfile: (profile: UserProfile) => Promise<void>;
   updateProfile: (updates: Partial<UserProfile>) => Promise<void>;
-  addCompletion: (exerciseId: string, durationMinutes: number) => Promise<void>;
+  addCompletion: (exerciseId: string, durationMinutes: number, sets?: Array<{setNumber: number; reps: number; weight?: number}>) => Promise<void>;
   removeCompletion: (exerciseId: string) => Promise<void>;
   isTodayCompleted: (exerciseId: string) => boolean;
   getWeeklyStats: () => { daysActive: number; exercisesDone: number; minutesTotal: number };
@@ -199,13 +199,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  async function addCompletion(exerciseId: string, durationMinutes: number) {
+  async function addCompletion(exerciseId: string, durationMinutes: number, sets?: Array<{setNumber: number; reps: number; weight?: number}>) {
     if (!account) return;
     const completedAt = new Date().toISOString();
     try {
       const res = await apiFetch('/api/completions', {
         method: 'POST',
-        body: JSON.stringify({ userId: account.id, exerciseId, durationMinutes, completedAt }),
+        body: JSON.stringify({ userId: account.id, exerciseId, durationMinutes, completedAt, sets: sets ?? [] }),
       });
       if (res.ok) {
         const data = await res.json();
