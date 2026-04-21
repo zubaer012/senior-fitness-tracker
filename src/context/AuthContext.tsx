@@ -1,5 +1,5 @@
 import React, {createContext, useContext, useState, useEffect} from 'react';
-import type {UserAccount, UserProfile, ExerciseCompletion} from '@shared/data/userDatabase';
+import type {UserAccount, UserProfile, ExerciseCompletion, MedicalStatus} from '@shared/data/userDatabase';
 import {calcWeeklyStats} from '@shared/data/userDatabase';
 import * as Storage from '../storage';
 import {API_BASE_URL} from '../shared/constants/api';
@@ -14,6 +14,7 @@ interface AuthContextType {
   signup: (email: string, password: string) => Promise<{success: boolean; error?: string}>;
   saveProfile: (profile: UserProfile) => Promise<void>;
   updateProfile: (updates: Partial<UserProfile>) => Promise<void>;
+  updateMedicalStatus: (status: MedicalStatus) => Promise<void>;
   addCompletion: (exerciseId: string, durationMinutes: number, sets?: Array<{setNumber: number; reps: number; weight?: number}>) => Promise<void>;
   removeCompletion: (exerciseId: string) => Promise<void>;
   checkTodayCompleted: (exerciseId: string) => boolean;
@@ -65,6 +66,7 @@ function buildProfile(data: Record<string, unknown>, userId: string): UserProfil
     prescribedBy: (data.prescribedBy as string) ?? '',
     programType: (data.programType as string) ?? '',
     memberSince: (data.memberSince as string) ?? new Date().toISOString(),
+    medicalStatus: (data.medicalStatus as MedicalStatus) ?? undefined,
   };
 }
 
@@ -124,6 +126,7 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
   }
 
   async function login(email: string, password: string) {
+    setIsLoading(true);
     try {
       const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: 'POST',
@@ -142,6 +145,8 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
       return {success: true};
     } catch {
       return {success: false, error: 'Could not connect to server.'};
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -188,6 +193,18 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
       const updatedAccount = {...account, profileComplete: true};
       setAccount(updatedAccount);
       await Storage.updateSavedAccount({profileComplete: true});
+    }
+  }
+
+  async function updateMedicalStatus(status: MedicalStatus) {
+    if (!account) {return;}
+    const res = await apiFetch('/api/profile/medical-status', {
+      method: 'PATCH',
+      body: JSON.stringify({medicalStatus: status}),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setProfile(buildProfile(data, account.id));
     }
   }
 
@@ -283,6 +300,7 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
         signup,
         saveProfile,
         updateProfile,
+        updateMedicalStatus,
         addCompletion,
         removeCompletion,
         checkTodayCompleted,

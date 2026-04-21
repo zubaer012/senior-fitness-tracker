@@ -24,6 +24,7 @@ public class UserProfile {
     private String prescribedBy;
     private String programType;
     private String memberSince;
+    private String medicalStatus;
 
     @ElementCollection
     @CollectionTable(name = "user_profile_goals", joinColumns = @JoinColumn(name = "profile_id"))
@@ -67,4 +68,6 @@ public class UserProfile {
     public void setHealthConditions(List<String> healthConditions) { this.healthConditions = healthConditions; }
     public List<String> getProgramExerciseIds() { return programExerciseIds; }
     public void setProgramExerciseIds(List<String> programExerciseIds) { this.programExerciseIds = programExerciseIds; }
+    public String getMedicalStatus() { return medicalStatus; }
+    public void setMedicalStatus(String medicalStatus) { this.medicalStatus = medicalStatus; }
 }

@@ -11,6 +11,7 @@ import {
   Platform,
 } from 'react-native';
 import {UserPlus} from 'lucide-react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import type {RootStackParamList} from '../../types';
 import {useAuth} from '../../context/AuthContext';
@@ -55,6 +56,7 @@ export default function SignupScreen({navigation}: Props) {
   }
 
   return (
+    <SafeAreaView style={styles.flex}>
     <KeyboardAvoidingView
       style={styles.flex}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -141,11 +143,12 @@ export default function SignupScreen({navigation}: Props) {
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: {flex: 1},
+  flex: {flex: 1, backgroundColor: '#F0FDF4'},
   container: {
     flex: 1,
     backgroundColor: '#F0FDF4',

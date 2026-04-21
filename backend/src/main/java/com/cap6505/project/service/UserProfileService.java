@@ -53,6 +53,14 @@ public class UserProfileService {
         if (req.getPrescribedBy() != null) profile.setPrescribedBy(req.getPrescribedBy());
         if (req.getProgramType() != null) profile.setProgramType(req.getProgramType());
         if (req.getMemberSince() != null) profile.setMemberSince(req.getMemberSince());
+        if (req.getMedicalStatus() != null) profile.setMedicalStatus(req.getMedicalStatus());
+    }
+
+    public UserProfileResponse updateMedicalStatus(Long userId, String status) {
+        UserProfile profile = profileRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Profile not found."));
+        profile.setMedicalStatus(status);
+        return toResponse(profileRepository.save(profile));
     }
 
     private UserProfileResponse toResponse(UserProfile p) {
@@ -70,6 +78,7 @@ public class UserProfileService {
         r.setPrescribedBy(p.getPrescribedBy());
         r.setProgramType(p.getProgramType());
         r.setMemberSince(p.getMemberSince());
+        r.setMedicalStatus(p.getMedicalStatus());
         return r;
     }
 }

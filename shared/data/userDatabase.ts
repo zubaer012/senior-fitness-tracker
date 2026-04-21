@@ -10,6 +10,8 @@ export interface UserAccount {
   profileComplete: boolean;
 }
 
+export type MedicalStatus = 'not_required' | 'required' | 'cleared';
+
 export interface UserProfile {
   userId: string;
   firstName: string;
@@ -24,6 +26,7 @@ export interface UserProfile {
   prescribedBy: string;
   programType: string;
   memberSince: string;
+  medicalStatus?: MedicalStatus;
 }
 
 export interface ExerciseCompletion {

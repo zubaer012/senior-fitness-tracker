@@ -16,6 +16,7 @@ public class UserProfileResponse {
     private String prescribedBy;
     private String programType;
     private String memberSince;
+    private String medicalStatus;
 
     public String getUserId() { return userId; }
     public void setUserId(String userId) { this.userId = userId; }
@@ -43,4 +44,6 @@ public class UserProfileResponse {
     public void setProgramType(String programType) { this.programType = programType; }
     public String getMemberSince() { return memberSince; }
     public void setMemberSince(String memberSince) { this.memberSince = memberSince; }
+    public String getMedicalStatus() { return medicalStatus; }
+    public void setMedicalStatus(String medicalStatus) { this.medicalStatus = medicalStatus; }
 }

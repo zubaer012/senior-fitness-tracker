@@ -18,6 +18,7 @@ import VideoUploadScreen from '../screens/VideoUploadScreen';
 import LoginScreen from '../screens/auth/LoginScreen';
 import SignupScreen from '../screens/auth/SignupScreen';
 import OnboardingScreen from '../screens/auth/OnboardingScreen';
+import MedicalClearanceScreen from '../screens/auth/MedicalClearanceScreen';
 
 import {useAuth} from '../context/AuthContext';
 import type {RootStackParamList, TabParamList} from '../types';
@@ -106,6 +107,8 @@ export default function AppNavigator() {
 
   const isAuthenticated = !!account;
   const needsOnboarding = isAuthenticated && (!profile || !account.profileComplete);
+  const needsMedicalClearance =
+    isAuthenticated && account.profileComplete && profile?.medicalStatus === 'required';
 
   return (
     <NavigationContainer>
@@ -119,6 +122,9 @@ export default function AppNavigator() {
         ) : needsOnboarding ? (
           // Onboarding
           <Stack.Screen name="Onboarding" component={OnboardingScreen} />
+        ) : needsMedicalClearance ? (
+          // Blocked until doctor clears them
+          <Stack.Screen name="MedicalClearance" component={MedicalClearanceScreen} />
         ) : (
           // Main app
           <>

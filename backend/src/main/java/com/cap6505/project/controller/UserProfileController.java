@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/profile")
@@ -33,5 +34,12 @@ public class UserProfileController {
                                                              Authentication auth) {
         Long userId = (Long) auth.getPrincipal();
         return ResponseEntity.ok(profileService.updateProfile(userId, request));
+    }
+
+    @PatchMapping("/medical-status")
+    public ResponseEntity<UserProfileResponse> updateMedicalStatus(@RequestBody Map<String, String> body,
+                                                                    Authentication auth) {
+        Long userId = (Long) auth.getPrincipal();
+        return ResponseEntity.ok(profileService.updateMedicalStatus(userId, body.get("medicalStatus")));
     }
 }

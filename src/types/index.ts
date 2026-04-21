@@ -17,6 +17,7 @@ export type RootStackParamList = {
   Login: undefined;
   Signup: undefined;
   Onboarding: undefined;
+  MedicalClearance: undefined;
   // Main app
   MainTabs: undefined;
   ExerciseDetail: {exerciseId: string};
