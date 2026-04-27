@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${PGHOST}:${PGPORT}/${PGDATABASE}
+    username: ${PGUSER}
+    password: ${PGPASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+server:
+  port: ${PORT:8080}
+
+cors:
+  allowed-origin: ${CORS_ALLOWED_ORIGIN:*}
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration-days: 30
+
+firebase:
+  storage:
+    bucket: ${FIREBASE_BUCKET}
+    video-folder: videos
+    thumbnail-folder: thumbnails
+  service-account-json: ${FIREBASE_SERVICE_ACCOUNT_JSON}

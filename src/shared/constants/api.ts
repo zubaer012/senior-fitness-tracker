@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 
 // Set this to your Mac's local network IP when running on a physical device.
 // Find it with: ipconfig getifaddr en0
-const MAC_LOCAL_IP = 'YOUR_MAC_IP_HERE';
+const MAC_LOCAL_IP = '192.168.0.111';
 
 const getBaseUrl = () => {
   if (Platform.OS === 'android') return 'http://10.0.2.2:8080';

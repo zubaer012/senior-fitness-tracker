@@ -8,8 +8,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.Resource;
 
 import jakarta.annotation.PostConstruct;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Base64;
 
 @Configuration
 public class FirebaseConfig {
@@ -17,13 +19,23 @@ public class FirebaseConfig {
     @Value("${firebase.storage.bucket}")
     private String bucketName;
 
-    @Value("${firebase.service-account-path}")
+    @Value("${firebase.service-account-path:#{null}}")
     private Resource serviceAccountResource;
+
+    @Value("${firebase.service-account-json:#{null}}")
+    private String serviceAccountJson;
 
     @PostConstruct
     public void initializeFirebase() throws IOException {
         if (FirebaseApp.getApps().isEmpty()) {
-            try (InputStream serviceAccount = serviceAccountResource.getInputStream()) {
+            InputStream serviceAccount;
+            if (serviceAccountJson != null && !serviceAccountJson.isBlank()) {
+                byte[] decoded = Base64.getDecoder().decode(serviceAccountJson);
+                serviceAccount = new ByteArrayInputStream(decoded);
+            } else {
+                serviceAccount = serviceAccountResource.getInputStream();
+            }
+            try (serviceAccount) {
                 GoogleCredentials credentials = GoogleCredentials.fromStream(serviceAccount);
                 FirebaseOptions options = FirebaseOptions.builder()
                         .setCredentials(credentials)
